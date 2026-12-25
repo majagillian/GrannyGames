@@ -93,7 +93,9 @@ jobs:
           script: mkdir -p bilder && node tests/geraet.mjs apk/alt.apk apk/neu.apk apk/GrannyGames-*.apk bilder
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: bilder-android-api-${{ matrix.api }}, path: bilder }
+        with:
+          name: bilder-android-api-${{ matrix.api }}
+          path: bilder
 
   freigeben:
     needs: [pruefen, bauen, geraet]
