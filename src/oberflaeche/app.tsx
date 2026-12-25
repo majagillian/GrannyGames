@@ -50,7 +50,9 @@ export function App() {
     // Tablets liegen meist weiter weg, dort ist alles etwas größer.
     const tablet = Math.min(window.innerWidth, window.innerHeight) >= 600 ? 1.15 : 1;
     h.style.fontSize = Math.min(185, GROESSE[d.einstellungen.schrift] * tablet * system) + '%';
-    h.className = [d.einstellungen.augenfreundlich ? 'augen' : '', d.einstellungen.kontrast ? 'kontrast' : '', ruhig ? 'ruhig' : ''].join(' ');
+    h.className = [d.einstellungen.augenfreundlich ? 'augen' : '', d.einstellungen.kontrast ? 'kontrast' : '', ruhig ? 'ruhig' : '',
+      window.innerWidth < 600 && GROESSE[d.einstellungen.schrift] * system > 150 ? 'riesig' : ''] // einspaltig statt nebeneinander
+     .join(' ');
   }, [d, ruhig, system]);
 
   if (!d) return <div className="laden" role="status"><span className="kreisel" />Einen Moment …</div>;

@@ -1,7 +1,7 @@
 // Test auf einem Android-Gerät oder Emulator (adb muss es sehen).
 // Aufruf: node tests/geraet.mjs alt.apk neu.apk fertig.apk [Bilderordner]
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert';
 
 const [alt, neu, fertig, bilder = '.'] = process.argv.slice(2);
@@ -9,6 +9,19 @@ const PAKET = 'de.grannygames.app.debug';
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8 });
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 const foto = (n) => writeFileSync(`${bilder}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8 }));
+
+// Schreibt die Bilder als Text ins Protokoll, falls sich die Bilddateien nicht herunterladen lassen.
+function bilderAusgeben() {
+  for (const n of readdirSync(bilder).filter((x) => x.endsWith('.png'))) {
+    readFileSync(`${bilder}/${n}`).toString('base64').match(/.{1,4000}/g).forEach((z) => console.log(`BILD ${n} ${z}`));
+  }
+}
+process.on('uncaughtException', (f) => {
+  console.error(f);
+  try { foto('fehler'); } catch { /* kein Bild möglich */ }
+  bilderAusgeben();
+  process.exit(1);
+});
 
 async function versuche(was, f, mal = 40) {
   for (let i = 0; ; i++) {
@@ -67,8 +80,11 @@ let app = await verbinde();
 console.log('Android', adb('shell', 'getprop', 'ro.build.version.release').trim(), '|', await app.js('navigator.userAgent.match(/Chrome\\/[\\d.]+/)[0]'), '| Netz:', netz);
 assert.strictEqual(netz, 'keins', 'Test muss ohne Netz laufen');
 await warte(1500); foto('1-willkommen');
-await app.js(`document.querySelector('#name').focus()`);
-await app.cdp('Input.insertText', { text: 'Erna' });
+adb('shell', 'input', 'keyevent', '0'); // weckt das Fenster
+await app.beruehre('#name'); await warte(1500);
+adb('shell', 'input', 'text', 'Erna'); await warte(1500); // echte Tastatureingabe
+assert.strictEqual(await app.js(`document.querySelector('#name').value`), 'Erna', 'Name eingetippt');
+foto('1b-tastatur');
 await warte(300);
 await app.tippe('Weiter'); await app.tippe('Zu den Spielen');
 assert(await app.da(', Erna!')); foto('2-start');
@@ -76,9 +92,20 @@ await app.tippe('Solitär'); await app.tippe('Überspringen');
 await versuche('Karten', () => app.js(`document.querySelectorAll('.karte').length > 20`));
 await app.beruehre('.stapel'); await app.beruehre('.stapel');
 await app.tippe('Hinweis'); foto('3-solitaer');
-const vorher = await app.stand();
+let vorher = await app.stand();
 assert.strictEqual(vorher.partien.solitaer.zuege.length, 2);
 assert.strictEqual(vorher.partien.solitaer.hinweiseVerbraucht, 1);
+
+// Alle anderen Spiele öffnen und einen Hinweis holen
+for (const [titel, id] of [['Mahjong', 'mahjong'], ['Sudoku', 'sudoku'], ['Memory', 'memory'], ['Wortsuche', 'wortsuche'], ['Gläser sortieren', 'fluessigkeiten']]) {
+  await app.tippe('Menü'); await app.tippe('Zur Übersicht');
+  await app.tippe(titel); await app.tippe('Überspringen');
+  await versuche(titel, () => app.js(`document.querySelectorAll('.feld [data-tipp]').length > 5`));
+  await app.tippe('Hinweis'); foto('3-' + id);
+  assert.strictEqual((await app.stand()).partien[id].hinweiseVerbraucht, 1, titel);
+}
+await app.tippe('Menü'); await app.tippe('Zur Übersicht'); await app.tippe('Solitär');
+vorher = await app.stand();
 
 // Drehen: Partie bleibt stehen
 adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
@@ -115,5 +142,6 @@ for (const p of pakete) assert(!/permission\.INTERNET/.test(adb('shell', 'dumpsy
 const fertigesPaket = pakete.find((p) => p !== PAKET);
 starte(fertigesPaket); await warte(8000);
 assert(adb('shell', 'pidof', fertigesPaket).trim(), 'fertige APK startet'); foto('6-fertige-apk');
+if (process.env.BILDER_INS_PROTOKOLL) bilderAusgeben();
 console.log('Alles in Ordnung:', pakete.join(', '));
 process.exit(0);
