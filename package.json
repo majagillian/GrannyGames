@@ -11,7 +11,8 @@
     "test:oberflaeche": "node tests/oberflaeche.cjs"
   },
   "dependencies": {
-    "@fontsource/fredoka": "^6.0.0",
+    "@fontsource/lora": "^6.0.0",
+    "@fontsource/playfair-display": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

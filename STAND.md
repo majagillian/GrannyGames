@@ -4,6 +4,7 @@
 
 **Entscheidungen**
 - Weitere Logikspiele: Memory und Wortsuche (kein Nonogramm).
+- Gestaltung auf Wunsch: klassisch und dunkel wie in einem alten Club (Holz, Bordeaux, Messing), keine Figur. Schriften Playfair Display und Lora statt Fredoka.
 - Name wird beim ersten Start abgefragt, lässt sich überspringen.
 - „Hilfe bei zittrigen Händen“ ist von Anfang an eingeschaltet. „Augenfreundlicher Modus“ ist wählbar.
 - Jedes Spiel bekommt Spielregeln in einfacher Sprache mit höchstens drei Bildern.

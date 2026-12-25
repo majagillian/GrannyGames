@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Daten } from '../speicher/daten';
 import { augenModus, Schalter, Wahl } from './einstellungen';
-import { Granny } from './bilder';
+import { Lampe } from './bilder';
 
 /** Erster Start: Name, danach Schriftgröße. */
 export function Willkommen({ d, aendere }: { d: Daten; aendere(f: (d: Daten) => Daten): void }) {
@@ -13,7 +13,7 @@ export function Willkommen({ d, aendere }: { d: Daten; aendere(f: (d: Daten) => 
   if (schritt === 1) {
     return (
       <main className="willkommen">
-        <Granny winkt />
+        <Lampe />
         <form onSubmit={(ev) => { ev.preventDefault(); if (!sauber) { setzeLeer(true); return; } aendere((a) => ({ ...a, name: sauber })); setzeSchritt(2); }}>
           <h1>Schön, dass du da bist!</h1>
           <label className="eingabe"><span>Wie heißt du?</span>
@@ -33,7 +33,7 @@ export function Willkommen({ d, aendere }: { d: Daten; aendere(f: (d: Daten) => 
         <p>Kannst du das hier gut lesen? Wenn nicht, wähle eine größere Schrift.</p>
         <Wahl titel="Schriftgröße" wert={e.schrift} setze={(schrift) => aendere((a) => ({ ...a, einstellungen: { ...a.einstellungen, schrift } }))}
           moeglich={[{ wert: 'normal', text: 'Normal' }, { wert: 'gross', text: 'Groß' }, { wert: 'sehrgross', text: 'Sehr groß' }]} />
-        <Schalter titel={'Augen\u00ADfreundlicher Modus'} text="Blendet nicht und zeigt größere Karten" an={e.augenfreundlich}
+        <Schalter titel={'Augen\u00ADfreundlicher Modus'} text="Heller, warmer Hintergrund und große Kartenwerte" an={e.augenfreundlich}
           setze={(an) => aendere((a) => ({ ...a, einstellungen: { ...a.einstellungen, ...augenModus(an) } }))} />
         <button className="knopf breit" onClick={() => aendere((a) => ({ ...a, eingerichtet: true }))}>Zu den Spielen</button>
         <p className="klein">Das kannst du später in den Einstellungen ändern.</p>

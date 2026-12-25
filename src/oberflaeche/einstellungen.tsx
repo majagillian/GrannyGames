@@ -63,8 +63,8 @@ export function Einstellungsseite({ d, aendere }: { d: Daten; aendere(f: (d: Dat
         <h2>Sehen</h2>
         <Wahl titel="Schriftgröße" wert={e.schrift} setze={(schrift) => setze({ schrift })}
           moeglich={[{ wert: 'normal', text: 'Normal' }, { wert: 'gross', text: 'Groß' }, { wert: 'sehrgross', text: 'Sehr groß' }]} />
-        <Schalter titel={'Augen\u00ADfreundlicher Modus'} text="Warmer Hintergrund, der nicht blendet, dazu große Kartenwerte und kräftige Linien" an={e.augenfreundlich} setze={(an) => setze(augenModus(an))} />
-        {schalter('kontrast', 'Hoher Kontrast', 'Dunklere Linien und kräftigere Farben')}
+        <Schalter titel={'Augen\u00ADfreundlicher Modus'} text="Heller, warmer Hintergrund mit dunkler Schrift, große Kartenwerte und kräftige Linien" an={e.augenfreundlich} setze={(an) => setze(augenModus(an))} />
+        {schalter('kontrast', 'Hoher Kontrast', 'Kräftigere Schrift und deutlichere Linien')}
         {schalter('grosseKarten', 'Extra große Kartenwerte')}
         {schalter('vierFarben', 'Vier Farben', 'Jedes Kartenzeichen hat seine eigene Farbe')}
         {schalter('steinZiffern', 'Große Ziffern auf Mahjong-Steinen')}

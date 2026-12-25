@@ -10,7 +10,7 @@ const K = ({ k, x, y, b = 50, dreh = 0, offen = true, gross = true }: { k: numbe
   </g>
 );
 const Pfeil = ({ d }: { d: string }) => (
-  <path d={d} fill="none" stroke="#9F0447" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+  <path d={d} fill="none" stroke="var(--messing)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
 );
 
 export const solitaerEintrag: SpielEintrag<Tisch, Zug> = {
@@ -27,7 +27,7 @@ export const solitaerEintrag: SpielEintrag<Tisch, Zug> = {
   },
   bild: (
     <svg viewBox="0 0 160 120" aria-hidden="true">
-      <K k={24} x={16} y={26} b={56} dreh={-16} /><K k={51} x={52} y={16} b={56} dreh={-1} gross={false} /><K k={26} x={88} y={26} b={56} dreh={15} />
+      <K k={13} x={20} y={24} b={58} dreh={-14} gross={false} /><K k={51} x={80} y={24} b={58} dreh={14} gross={false} /><K k={37} x={50} y={16} b={60} gross={false} />
     </svg>
   ),
   regeln: [

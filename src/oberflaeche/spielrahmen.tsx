@@ -8,7 +8,7 @@ import type { Daten } from '../speicher/daten';
 import { alleErfolge } from '../speicher/erfolge';
 import { spiele } from '../spiele/liste';
 import type { SpielEintrag } from '../spiele/eintrag';
-import { Granny, Icon, Stern } from './bilder';
+import { Icon, Stern } from './bilder';
 import { Dialog } from './dialog';
 import { STUFEN } from './einstellungen';
 import { Konfetti } from './konfetti';
@@ -212,7 +212,6 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
       )}
       {fenster === 'fest' && p && (
         <Dialog titel="Hier geht es nicht weiter" schliessen={zu}>
-          <Granny />
           <p>Das passiert jedem einmal. Von hier aus lässt sich die Partie nicht mehr gewinnen. Ein Stück weiter vorne aber schon.</p>
           <div className="knopfliste">
             <button className="knopf" onClick={() => { zuletztFest.current = -1; setzePartie(zurueck(p, letzteGuteStelle(spiel, p))); zu(); sag('Von hier aus kannst du noch gewinnen.'); }}><Icon n="zurueck" />Zurück zur guten Stelle</button>

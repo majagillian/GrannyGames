@@ -74,7 +74,7 @@ export function MahjongFeld({ zustand: f, ziehen, hinweis, sag, e }: FeldProps<F
               width: w, height: w * STEIN_HOEHE, zIndex: s.z * 1000 + s.y * 32 + s.x,
               transform: `translate(${links + (s.x / 2) * w - s.z * v}px, ${oben + (s.y / 2) * w * STEIN_HOEHE - s.z * v}px)`,
             }}>
-            <span className="innen" style={{ boxShadow: `${v * 0.5}px ${v * 0.5}px 0 #C98B4B, ${v}px ${v}px 0 #8A5423, ${v * 1.7}px ${v * 1.7}px ${v}px rgba(31,27,46,.38)` }}>
+            <span className="innen" style={{ boxShadow: `${v * 0.5}px ${v * 0.5}px 0 #A9713A, ${v}px ${v}px 0 #5E3515, ${v * 1.7}px ${v * 1.7}px ${v}px rgba(0,0,0,.5)` }}>
               <Steinbild bild={s.bild} ziffer={e.steinZiffern} />
             </span>
           </button>

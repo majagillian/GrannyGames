@@ -8,9 +8,9 @@ import { Steinbild, steinName } from './stein';
 
 const S = ({ b, x, y, w = 50, dreh = 0, zu = false }: { b: number; x: number; y: number; w?: number; dreh?: number; zu?: boolean }) => (
   <g transform={`translate(${x} ${y}) rotate(${dreh} ${w / 2} ${w * 0.65})`}>
-    <rect x="4" y="4" width={w} height={w * 1.3} rx="6" fill="#8A5423" />
+    <rect x="4" y="4" width={w} height={w * 1.3} rx="6" fill="#7A4A22" />
     <svg width={w} height={w * 1.3} viewBox="0 0 100 130"><Steinbild bild={b} ziffer={false} /></svg>
-    {zu && <rect width={w} height={w * 1.3} rx="5" fill="#1F1B2E" opacity=".42" />}
+    {zu && <rect width={w} height={w * 1.3} rx="5" fill="#1C0D12" opacity=".5" />}
   </g>
 );
 
@@ -22,7 +22,7 @@ export const mahjongEintrag: SpielEintrag<Feld, Paar> = {
   hinweisText: (f, z) => `Diese beiden passen zusammen: ${steinName(f.steine[z.a].bild)}.`,
   varianten: (Object.keys(muster) as MusterName[]).map((id) => ({ id, titel: muster[id].titel, text: muster[id].text })),
   bild: (
-    <svg viewBox="0 0 160 120" aria-hidden="true"><S b={4} x={14} y={32} w={52} dreh={-8} /><S b={35} x={56} y={16} w={52} /><S b={31} x={98} y={34} w={52} dreh={9} /></svg>
+    <svg viewBox="0 0 160 120" aria-hidden="true"><S b={4} x={10} y={28} w={46} /><S b={35} x={58} y={28} w={46} /><S b={31} x={106} y={28} w={46} /></svg>
   ),
   regeln: [
     {

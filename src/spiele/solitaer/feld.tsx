@@ -187,8 +187,8 @@ export function SolitaerFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps<
           aria-label={t.stapel.length ? `Stapel, ${t.stapel.length} Karten. Karte ziehen` : 'Stapel leer. Gezogene Karten umdrehen'}>
           {t.stapel.length === 0 && t.ablage.length > 0 && (
             <svg viewBox="0 0 100 144" className="kartenbild" aria-hidden="true">
-              <rect x="3" y="3" width="94" height="138" rx="9" fill="#fff" stroke="#9F0447" strokeWidth="4" />
-              <path d="M74 60a27 27 0 1 0 3 22M76 42v20H56" fill="none" stroke="#9F0447" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+              <rect x="3" y="3" width="94" height="138" rx="9" fill="rgba(0,0,0,.16)" stroke="var(--messing)" strokeWidth="3" />
+              <path d="M74 60a27 27 0 1 0 3 22M76 42v20H56" fill="none" stroke="var(--messing)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
           {t.stapel.length + t.ablage.length === 0 && <LeererPlatz />}

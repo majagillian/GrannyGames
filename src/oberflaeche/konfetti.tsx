@@ -9,11 +9,11 @@ export function Konfetti({ fertig }: { fertig(): void }) {
   }, []); // eslint-disable-line
   const teile = useMemo(() => Array.from({ length: 44 }, (_, i) => ({
     left: `${(i * 37 + 11) % 100}%`,
-    background: ['#9F0447', '#FFB8E1', '#FB923C', '#1D4E9E', '#1E7A3C'][i % 5],
+    background: ['#F0CB86', '#9F0447', '#D6A03C', '#FFB8E1', '#FBF4E2'][i % 5],
     animationDelay: `${(i % 11) * 70}ms`,
-    borderRadius: i % 3 ? 3 : 20,
-    width: 10 + (i % 4) * 3,
-    height: 14 + (i % 3) * 5,
+    borderRadius: i % 3 ? 1 : 20,
+    width: 6 + (i % 4) * 2,
+    height: 9 + (i % 3) * 4,
   })), []);
   return (
     <button className="feier" onClick={fertig} aria-label="Gewonnen! Feier beenden">

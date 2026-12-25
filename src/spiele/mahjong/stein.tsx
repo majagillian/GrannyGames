@@ -2,11 +2,11 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-const ROT = '#C4122F', GRUEN = '#1E7A3C', BLAU = '#1D4E9E', DUNKEL = '#1F1B2E', GOLD = '#F5B93F';
+const ROT = '#A8132B', GRUEN = '#1F6B3F', BLAU = '#1B437F', DUNKEL = '#241A1E', GOLD = '#C98F2B';
 const ZAHLWORT = ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun'];
 const WINDE = ['Ostwind', 'Südwind', 'Westwind', 'Nordwind'];
 const DRACHEN = ['Roter Drache', 'Grüner Drache', 'Weißer Drache'];
-const BLUMEN = ['Tulpe', 'Sonnenblume', 'Glockenblume', 'Kleeblatt'];
+const BLUMEN = ['Pflaumenblüte', 'Chrysantheme', 'Orchidee', 'Bambusblatt'];
 
 export function steinName(b: number): string {
   if (b < 9) return b === 0 ? 'Ein Kreis' : ZAHLWORT[b] + ' Kreise';
@@ -28,18 +28,18 @@ const P: [number, number][][] = [
 
 function Kreise({ n }: { n: number }) {
   if (n === 1) {
-    return <g><circle cx="50" cy="68" r="32" fill={BLAU} /><circle cx="50" cy="68" r="24" fill="#FFFBEF" /><circle cx="50" cy="68" r="17" fill={ROT} /><circle cx="50" cy="68" r="7" fill={GOLD} /></g>;
+    return <g><circle cx="50" cy="68" r="32" fill={BLAU} /><circle cx="50" cy="68" r="27" fill="none" stroke="#FBF4E2" strokeWidth="2" /><circle cx="50" cy="68" r="22" fill="#FBF4E2" /><circle cx="50" cy="68" r="17" fill={ROT} /><circle cx="50" cy="68" r="7" fill={GOLD} /></g>;
   }
   const r = n <= 5 ? 17 : 14;
   return <g>{P[n - 1].map(([s, z], i) => {
     const c = [BLAU, ROT, GRUEN][i % 3], x = 20 + s * 30, y = 36 + z * 66;
-    return <g key={i}><circle cx={x} cy={y} r={r} fill={c} /><circle cx={x} cy={y} r={r * 0.55} fill="#FFFBEF" /><circle cx={x} cy={y} r={r * 0.28} fill={c} /></g>;
+    return <g key={i}><circle cx={x} cy={y} r={r} fill={c} /><circle cx={x} cy={y} r={r * 0.74} fill="none" stroke="#FBF4E2" strokeWidth="1.800" /><circle cx={x} cy={y} r={r * 0.36} fill="#FBF4E2" /></g>;
   })}</g>;
 }
 
 function Bambus({ n }: { n: number }) {
   const stab = (x: number, y: number, h: number, c: string, key: number) => (
-    <g key={key}><rect x={x - 7} y={y - h / 2} width="14" height={h} rx="5" fill={c} /><path d={`M${x - 9} ${y}h18`} stroke={c} strokeWidth="5" strokeLinecap="round" /><path d={`M${x} ${y - h / 2 + 5}v${h / 2 - 9}`} stroke="#FFFBEF" strokeWidth="1.800" strokeLinecap="round" /></g>
+    <g key={key}><rect x={x - 7} y={y - h / 2} width="14" height={h} rx="5" fill={c} /><path d={`M${x - 9} ${y}h18`} stroke={c} strokeWidth="5" strokeLinecap="round" /><path d={`M${x} ${y - h / 2 + 5}v${h / 2 - 9}`} stroke="#FBF4E2" strokeWidth="1.800" strokeLinecap="round" /></g>
   );
   if (n === 1) {
     return <g>{stab(50, 72, 76, GRUEN, 0)}<path d="M54 60c14-16 26-16 30-14-4 12-16 18-30 18ZM46 80C32 66 20 66 16 68c4 12 16 16 30 16Z" fill={GRUEN} /></g>;
@@ -65,13 +65,30 @@ const WIND = [
   'M26 28h48M28 44h44v42H28ZM43 28v18c0 10-4 14-12 18M57 28v26c0 6 3 7 14 6', 'M42 24v62M42 46H26M42 72L24 80M58 24v54c0 6 2 8 18 6M76 40L58 52',
 ];
 
+const kreis = (n: number, el: (w: number, i: number) => ReactNode) => Array.from({ length: n }, (_, i) => el((i * 360) / n, i));
 const Bluete = ({ n }: { n: number }) => {
-  const s = { stroke: DUNKEL, strokeWidth: 2.500, strokeLinejoin: 'round' as const };
-  const stiel = <path d="M50 66v46M50 100c-16 0-22-8-24-18 14 0 22 6 24 18ZM50 100c16 0 22-8 24-18-14 0-22 6-24 18Z" fill={GRUEN} {...s} />;
-  if (n === 0) return <g>{stiel}<path d="M26 28c8 4 10 8 12 12 2-8 6-14 12-20 6 6 10 12 12 20 2-4 4-8 12-12 4 26-4 44-24 44S22 54 26 28Z" fill={ROT} {...s} /></g>;
-  if (n === 1) return <g>{stiel}{Array.from({ length: 12 }, (_, i) => <ellipse key={i} cx="50" cy="22" rx="7" ry="13" fill={GOLD} {...s} transform={`rotate(${i * 30} 50 46)`} />)}<circle cx="50" cy="46" r="14" fill="#7A4420" {...s} /></g>;
-  if (n === 2) return <g>{stiel}<path d="M50 18c18 0 22 16 24 34l10 14-14-3-8 9-12-9-12 9-8-9-14 3 10-14c2-18 6-34 24-34Z" fill="#7C6BD6" {...s} /></g>;
-  return <g><path d="M50 72c2 16 8 28 16 38" fill="none" stroke={GRUEN} strokeWidth="6" strokeLinecap="round" />{[0, 90, 180, 270].map((w) => <path key={w} d="M50 66C28 56 28 34 40 32c6-1 10 5 10 9 0-4 4-10 10-9 12 2 12 24-10 34Z" fill={GRUEN} {...s} transform={`rotate(${w + 45} 50 66)`} />)}</g>;
+  const s = { stroke: DUNKEL, strokeWidth: 1.300, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  if (n === 0) return <g {...s}>{/* fünf runde Blütenblätter am Zweig */}
+    <path d="M20 112C34 104 40 92 52 84C64 78 74 82 84 74" fill="none" stroke="#5A3A20" strokeWidth="6" />
+    {kreis(5, (w) => <circle key={w} cx="50" cy="35" r="14.500" fill={ROT} transform={`rotate(${w} 50 53)`} />)}
+    {kreis(10, (w) => <path key={w} d="M50 53V42" stroke="#F3D9A0" strokeWidth="1.600" transform={`rotate(${w} 50 53)`} />)}<circle cx="50" cy="53" r="5" fill={GOLD} />
+    <circle cx="80" cy="92" r="7" fill={ROT} /><circle cx="28" cy="94" r="5.500" fill={ROT} />
+  </g>;
+  if (n === 1) return <g {...s}>{/* viele schmale Blütenblätter */}
+    <path d="M50 80V114M50 104C38 104 30 98 27 90C38 90 46 95 50 104ZM50 104C62 104 70 98 73 90C62 90 54 95 50 104Z" fill={GRUEN} />
+    {kreis(16, (w) => <path key={w} d="M50 54C43 40 45 24 50 18C55 24 57 40 50 54Z" fill={GOLD} transform={`rotate(${w} 50 54)`} />)}
+    {kreis(10, (w) => <path key={w} d="M50 54C46 46 47 38 50 34C53 38 54 46 50 54Z" fill="#E6B95C" transform={`rotate(${w + 18} 50 54)`} />)}<circle cx="50" cy="54" r="5" fill="#8A5A1C" />
+  </g>;
+  if (n === 2) return <g {...s}>{/* drei spitze und zwei breite Blätter, lange Halme */}
+    <path d="M46 114C44 90 30 72 16 66M52 114C56 92 70 80 86 78M49 114V72" fill="none" stroke={GRUEN} strokeWidth="4.500" />
+    {[0, 125, 235].map((w) => <path key={w} d="M50 48C42 38 43 24 50 14C57 24 58 38 50 48Z" fill="#5B4A9C" transform={`rotate(${w} 50 48)`} />)}
+    {[62, 298].map((w) => <path key={w} d="M50 48C37 38 38 22 50 18C62 22 63 38 50 48Z" fill="#8576C4" transform={`rotate(${w} 50 48)`} />)}
+    <path d="M50 46C44 52 44 60 50 66C56 60 56 52 50 46Z" fill="#F3E3B8" />
+  </g>;
+  return <g {...s}>{/* Bambusblätter am Halm */}
+    <path d="M36 116V20" stroke={GRUEN} strokeWidth="8" /><path d="M31 48h10M31 82h10" stroke="#FBF4E2" strokeWidth="2.500" />
+    {[[40, 44, -32], [40, 56, 8], [40, 78, -22], [40, 90, 18]].map(([x, y, w]) => <path key={y} d="M0 0C12-11 32-10 46 0C32 7 12 8 0 0Z" fill={GRUEN} transform={`translate(${x} ${y}) rotate(${w})`} />)}
+  </g>;
 };
 
 function motiv(b: number): ReactNode {
@@ -80,8 +97,7 @@ function motiv(b: number): ReactNode {
   if (b < 27) return <Zahl n={b - 17} />;
   if (b < 31) return <g transform="translate(-6 6) scale(1.12)">{strich(WIND[b - 27], DUNKEL, 5.500)}</g>;
   if (b === 31) return <g>{strich('M26 46h48v28H26ZM50 26v80', ROT, 9)}</g>;
-  // Grüner Drache als kleine Drachenfigur, damit er sich klar vom roten unterscheidet
-  if (b === 32) return <g><path d="M24 98c18 12 44 8 46-10 2-16-28-12-28-28 0-12 12-18 24-14l12-10-2 18c2 6-2 12-10 12-6 0-10-2-12 0-2 6 28 6 26 28-2 22-38 30-56 4Z" fill={GRUEN} stroke={DUNKEL} strokeWidth="2.500" strokeLinejoin="round" /><circle cx="66" cy="54" r="3" fill="#FFFBEF" /><path d="M54 40l-4-12 12 8M34 98l-14-6 8 14" fill={GRUEN} stroke={DUNKEL} strokeWidth="2.500" strokeLinejoin="round" /></g>;
+  if (b === 32) return <g transform="translate(-10 -4) scale(1.2)">{strich('M34 26L28 44H74M50 24C48 56 40 80 24 96M40 60H66C62 78 48 92 34 98M42 62C48 78 60 90 76 96M62 26L70 34', GRUEN, 6.500)}</g>;
   if (b === 33) return <g fill="none" stroke={BLAU}><rect x="20" y="28" width="60" height="78" rx="6" strokeWidth="7" /><rect x="32" y="40" width="36" height="54" rx="3" strokeWidth="3" /></g>;
   return <Bluete n={b - 34} />;
 }
@@ -93,9 +109,9 @@ export const Steinbild = memo(function Steinbild({ bild, ziffer }: { bild: numbe
   const mitZiffer = ziffer && text !== '';
   return (
     <svg viewBox="0 0 100 130" className="steinbild" aria-hidden="true" focusable="false">
-      <rect x="1.500" y="1.500" width="97" height="127" rx="10" fill="#FFFBEF" stroke={DUNKEL} strokeWidth="2.500" />
+      <rect x="1.500" y="1.500" width="97" height="127" rx="8" fill="#FBF4E2" stroke="#4A3324" strokeWidth="1.800" />
       <g transform={mitZiffer ? bild < 18 ? 'translate(16 25) scale(.8)' : 'translate(23 22) scale(.77)' : undefined}>{motiv(bild)}</g>
-      {mitZiffer && <text x="7" y="40" fontSize="43" fontWeight="600" fill={DUNKEL}>{text}</text>}
+      {mitZiffer && <text x="7" y="40" fontSize="43" fontWeight="700" fill={DUNKEL}>{text}</text>}
     </svg>
   );
 });

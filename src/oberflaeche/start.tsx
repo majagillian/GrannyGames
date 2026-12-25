@@ -1,6 +1,6 @@
 import type { Daten } from '../speicher/daten';
 import { spiele, spielMit } from '../spiele/liste';
-import { Granny, Icon, kommendeSpiele } from './bilder';
+import { Icon, kommendeSpiele, Lampe } from './bilder';
 
 function gruss(): string {
   const h = new Date().getHours();
@@ -17,7 +17,7 @@ export function Startseite({ d, oeffne }: { d: Daten; oeffne(id: string): void }
           <h1>{gruss()}{d.name ? `, ${d.name}` : ''}!</h1>
           <p>Was möchtest du spielen?</p>
         </div>
-        <Granny winkt />
+        <Lampe />
       </header>
       {weiter && (
         <button className="weiterspielen" onClick={() => oeffne(weiter)}>
@@ -28,13 +28,13 @@ export function Startseite({ d, oeffne }: { d: Daten; oeffne(id: string): void }
       <div className="kacheln">
         {spiele.map((s) => (
           <button key={s.spiel.id} className="kachel" onClick={() => oeffne(s.spiel.id)}>
-            {s.bild}
+            <span className="bild">{s.bild}</span>
             <b>{s.titel}</b>
           </button>
         ))}
         {kommendeSpiele.map((s) => (
           <div key={s.titel} className="kachel kommt">
-            {s.bild}
+            <span className="bild">{s.bild}</span>
             <b>{s.titel}</b>
             <small>kommt bald</small>
           </div>
