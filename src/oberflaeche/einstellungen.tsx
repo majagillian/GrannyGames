@@ -69,6 +69,7 @@ export function Einstellungsseite({ d, aendere }: { d: Daten; aendere(f: (d: Dat
         {schalter('vierFarben', 'Vier Farben', 'Jedes Kartenzeichen hat seine eigene Farbe')}
         {schalter('steinZiffern', 'Große Ziffern auf Mahjong-Steinen')}
         {schalter('abdunkeln', 'Eingeklemmte Steine dunkler zeigen')}
+        {schalter('sudokuFehler', 'Falsche Zahlen beim Sudoku zeigen')}
       </section>
 
       <section>
@@ -126,7 +127,7 @@ export function Einstellungsseite({ d, aendere }: { d: Daten; aendere(f: (d: Dat
 
       {frage && (
         <Dialog titel="Alles auf Anfang?" schliessen={() => setzeFrage(false)}>
-          <p>Punkte, Level, Auszeichnungen und Joker und angefangene Partien werden gelöscht. Dein Name und die Einstellungen bleiben.</p>
+          <p>Punkte, Level, Auszeichnungen, Joker und angefangene Partien werden gelöscht. Dein Name und die Einstellungen bleiben.</p>
           <div className="knopfliste">
             <button className="knopf" onClick={() => setzeFrage(false)}>Nein, alles behalten</button>
             <button className="knopf hell" onClick={() => {

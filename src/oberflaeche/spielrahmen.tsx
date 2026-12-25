@@ -168,6 +168,7 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
   const uebrig = p ? hinweiseUebrig(p) : HINWEISE_JE_PARTIE;
   const hinweis = p && p.hinweis && p.hinweis.beiZug === p.zuege.length ? p.hinweis.zug : null;
   const text = meldung || (hinweis && zustand && hinweisLesbar ? eintrag.hinweisText(zustand, hinweis) : '');
+  const oben = !!(hinweis && zustand && eintrag.meldungOben && eintrag.meldungOben(zustand, hinweis));
   const uhr = p ? `${Math.floor(p.sekunden / 60)}:${('0' + (p.sekunden % 60)).slice(-2)}` : '';
   const zu = () => setzeFenster(null);
   const vorrat = d.joker[id] || {};
@@ -183,7 +184,7 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
         {p && zustand && !laedt ? <Feld zustand={zustand} ziehen={mache} hinweis={hinweis} sag={sag} e={{ ...e, animationen: !ruhig }} />
           : <div className="laden" role="status"><span className="kreisel" />{eintrag.mischText}</div>}
       </div>
-      <div className={'zeile' + (text ? ' sagt' : '')} aria-live="polite">
+      <div className={'zeile' + (text ? ' sagt' : '') + (oben ? ' oben' : '')} aria-live="polite">
         {text || (p && <span>Level {p.level} · {STUFEN[p.stufe - 1].text}{e.uhr ? ` · ${uhr}` : ''}</span>)}
       </div>
       <div className={'leiste' + (jokerZahl ? ' vier' : '')}>

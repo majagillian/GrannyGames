@@ -56,8 +56,8 @@ jobs:
             rm "$SCHLUESSEL_DATEI"
           else
             echo "::warning::Noch kein Signaturschlüssel hinterlegt. Es entsteht nur eine Testfassung."
-            ./gradlew --no-daemon assembleTestfassung
-            cp app/build/outputs/apk/testfassung/app-testfassung.apk "../apk/GrannyGames-Test-$V.apk"
+            ./gradlew --no-daemon assembleProbe
+            cp app/build/outputs/apk/probe/app-probe.apk "../apk/GrannyGames-Test-$V.apk"
           fi
           ls -la ../apk
       - uses: actions/upload-artifact@v7

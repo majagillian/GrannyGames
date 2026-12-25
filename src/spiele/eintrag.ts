@@ -18,6 +18,8 @@ export interface SpielEintrag<Z = any, B = any> {
   Feld: ComponentType<FeldProps<Z, B>>;
   /** Der Hinweis als ganzer Satz. */
   hinweisText(zustand: Z, zug: B): string;
+  /** Im Querformat: liegt der Hinweis unten, erscheint die Meldung oben, damit sie ihn nicht verdeckt. */
+  meldungOben?(zustand: Z, zug: B): boolean;
   /** Höchstens drei bebilderte Schritte in einfacher Sprache. */
   regeln: { bild: ReactNode; titel: string; text: string }[];
   bild: ReactNode;

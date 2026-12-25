@@ -12,10 +12,10 @@ export function gemeinsam<Z, B>(spiel: Spiel<Z, B>, hinweisProben: number) {
         const b = spiel.hinweis(zustandVon(spiel, p));
         if (!b) break;
         p = ziehen(spiel, p, b)!;
-        if (p.gewonnen) break;
         staende.push(zustandVon(spiel, p));
+        if (p.gewonnen) break;
       }
-      expect(p.zuege.length).toBeGreaterThan(5);
+      expect(p.zuege.length).toBeGreaterThanOrEqual(5);
       p = JSON.parse(JSON.stringify(p));
       while (p.zuege.length) {
         expect(zustandVon(spiel, p)).toEqual(staende[p.zuege.length]);

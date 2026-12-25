@@ -1,6 +1,6 @@
 import type { Daten } from '../speicher/daten';
 import { spiele, spielMit } from '../spiele/liste';
-import { Icon, kommendeSpiele, Lampe } from './bilder';
+import { Icon, Lampe } from './bilder';
 
 function gruss(): string {
   const h = new Date().getHours();
@@ -31,13 +31,6 @@ export function Startseite({ d, oeffne }: { d: Daten; oeffne(id: string): void }
             <span className="bild">{s.bild}</span>
             <b>{s.titel}</b>
           </button>
-        ))}
-        {kommendeSpiele.map((s) => (
-          <div key={s.titel} className="kachel kommt">
-            <span className="bild">{s.bild}</span>
-            <b>{s.titel}</b>
-            <small>kommt bald</small>
-          </div>
         ))}
       </div>
     </main>

@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:oberflaeche": "node tests/oberflaeche.cjs"
+    "test:oberflaeche": "node tests/oberflaeche.cjs && node tests/spiele-tippen.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",

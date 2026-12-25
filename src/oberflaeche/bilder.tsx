@@ -56,23 +56,4 @@ export function Stern({ voll = true }: { voll?: boolean }) {
   );
 }
 
-const w = { stroke: '#3A2A2E', strokeWidth: 1.600, strokeLinejoin: 'round' as const };
 /** Vorschaubilder der Spiele, die noch kommen */
-export const kommendeSpiele: { titel: string; bild: ReactNode }[] = [
-  {
-    titel: 'Sudoku',
-    bild: <svg viewBox="0 0 160 120" aria-hidden="true"><rect x="36" y="16" width="88" height="88" rx="6" fill="#FBF4E2" {...w} /><path d="M80 16v88M36 60h88" {...w} strokeWidth="4" /><path d="M58 16v88M102 16v88M36 38h88M36 82h88" stroke="#3A2A2E" strokeWidth="1.500" /><g fontSize="20" fontWeight="600" fill="#9F0447" textAnchor="middle"><text x="47" y="34">4</text><text x="91" y="56">1</text><text x="69" y="78">3</text><text x="113" y="100">2</text></g></svg>,
-  },
-  {
-    titel: 'Memory',
-    bild: <svg viewBox="0 0 160 120" aria-hidden="true"><g ><rect x="24" y="30" width="50" height="60" rx="8" fill="#FBF4E2" {...w} /><path d="M49 76C34 64 33 48 42 48c4 0 6 3 7 6 1-3 3-6 7-6 9 0 8 16-7 28z" fill="#A8132B" {...w} /></g><g ><rect x="86" y="30" width="50" height="60" rx="6" fill="#7A0336" stroke="#D6A03C" strokeWidth="1.600" /><text x="111" y="73" fontSize="36" fontWeight="600" fill="#E9C078" textAnchor="middle">?</text></g></svg>,
-  },
-  {
-    titel: 'Wortsuche',
-    bild: <svg viewBox="0 0 160 120" aria-hidden="true"><rect x="22" y="14" width="116" height="92" rx="8" fill="#FBF4E2" {...w} /><rect x="28" y="45" width="104" height="30" rx="15" fill="#E9C078" {...w} /><g fontSize="22" fontWeight="600" fill="#3A2A2E" textAnchor="middle">{['KRBEL', 'KATZE', 'MOSUN'].map((z, r) => z.split('').map((b, i) => <text key={r + '-' + i} x={42 + i * 19.500} y={38 + r * 30}>{b}</text>))}</g></svg>,
-  },
-  {
-    titel: 'Flüssigkeiten',
-    bild: <svg viewBox="0 0 160 120" aria-hidden="true">{[[26, ['#A8132B', '#D6A03C', '#1B437F']], [68, ['#D6A03C', '#A8132B']], [110, ['#1B437F', '#1B437F', '#A8132B']]].map(([x, f]) => <g key={x as number}>{(f as string[]).map((c, i) => <rect key={i} x={x as number} y={80 - i * 23} width="26" height="23" fill={c} />)}<path d={`M${x} 14v78a13 13 0 0 0 26 0V14`} fill="none" stroke="#E9DCCB" strokeWidth="3" /></g>)}</svg>,
-  },
-];

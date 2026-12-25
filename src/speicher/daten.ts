@@ -18,6 +18,7 @@ export interface Einstellungen {
   vierFarben: boolean;
   steinZiffern: boolean;
   abdunkeln: boolean;
+  sudokuFehler: boolean;
   toene: boolean;
   vibration: boolean;
   animationen: boolean;
@@ -52,7 +53,7 @@ export const vorgabe = (): Daten => ({
   einstellungen: {
     schwierigkeit: { stufe: 1, steigend: false }, jeSpiel: {}, schrift: 'normal',
     augenfreundlich: false, kontrast: false, ruhigeHand: true, grosseKarten: false, vierFarben: false,
-    steinZiffern: true, abdunkeln: true, toene: true, vibration: true, animationen: true, uhr: false, hand: 'rechts',
+    steinZiffern: true, abdunkeln: true, sudokuFehler: true, toene: true, vibration: true, animationen: true, uhr: false, hand: 'rechts',
   },
 });
 

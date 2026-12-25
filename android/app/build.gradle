@@ -41,7 +41,7 @@ android {
             if (schluessel) signingConfig signingConfigs.echt
         }
         // Zum Ausprobieren ohne echten Schlüssel. Eigene Kennung, damit sie der richtigen App nie in die Quere kommt.
-        testfassung {
+        probe {
             initWith release
             matchingFallbacks = ['release']
             applicationIdSuffix '.test'
