@@ -1,6 +1,6 @@
 // Was ein Spiel an Oberfläche mitbringen muss, um in der App zu erscheinen.
 import type { ComponentType, ReactNode } from 'react';
-import type { Spiel } from '../kern/spiel';
+import type { Spiel, Stufe } from '../kern/spiel';
 import type { Einstellungen } from '../speicher/daten';
 
 export interface FeldProps<Z, B> {
@@ -22,5 +22,8 @@ export interface SpielEintrag<Z = any, B = any> {
   regeln: { bild: ReactNode; titel: string; text: string }[];
   bild: ReactNode;
   mischText: string;
+  /** Welche Variante ohne eigene Wahl gespielt wird. schmal = Handy */
+  standardVariante?(stufe: Stufe, level: number, schmal: boolean): string;
+  variantenFrage?: string;
   varianten?: { id: string; titel: string; text: string }[];
 }

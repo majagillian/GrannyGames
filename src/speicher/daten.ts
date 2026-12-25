@@ -29,6 +29,8 @@ export interface Spielstand {
   partien: { [spiel: string]: Partie | undefined };
   statistik: { [spiel: string]: Statistik | undefined };
   erfolge: string[];
+  /** Erspielte Joker: Spiel -> Joker -> Anzahl */
+  joker: { [spiel: string]: { [joker: string]: number } | undefined };
   zuletzt: string | null;
 }
 export interface Daten extends Spielstand {
@@ -41,7 +43,7 @@ export interface Daten extends Spielstand {
   geloescht: Spielstand | null;
 }
 
-export const leererSpielstand = (): Spielstand => ({ partien: {}, statistik: {}, erfolge: [], zuletzt: null });
+export const leererSpielstand = (): Spielstand => ({ partien: {}, statistik: {}, erfolge: [], joker: {}, zuletzt: null });
 export const leereStatistik = (): Statistik => ({ gewonnen: 0, punkte: 0, level: 1, gespielt: 0 });
 
 export const vorgabe = (): Daten => ({
@@ -73,6 +75,13 @@ export function stufeFuer(e: Einstellungen, spiel: string, level: number): Stufe
   const s = e.jeSpiel[spiel] || e.schwierigkeit;
   if (!s.steigend) return s.stufe;
   return Math.min(3, s.stufe + Math.floor((level - 1) / 5)) as Stufe;
+}
+
+export function jokerAendern(d: Daten, spiel: string, ids: string[], menge: number): Daten {
+  if (ids.length === 0) return d;
+  const neu = { ...d.joker[spiel] };
+  ids.forEach((id) => { neu[id] = Math.max(0, (neu[id] || 0) + menge); });
+  return { ...d, joker: { ...d.joker, [spiel]: neu } };
 }
 
 export const PUNKTE_GEWONNEN = 100;

@@ -1,9 +1,9 @@
 // Der gemeinsame Spielbildschirm: Feld, Meldungszeile und feste Leiste mit Rückgängig, Hinweis und Menü.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { HINWEISE_JE_PARTIE, hinweiseUebrig, hinweisHolen, letzteGuteStelle, neuePartie, vonVorn, ziehen, zurueck, zustandVon } from '../kern/partie';
+import { HINWEISE_JE_PARTIE, hinweiseUebrig, hinweisHolen, jokerIn, letzteGuteStelle, neuePartie, vonVorn, ziehen, zurueck, zustandVon } from '../kern/partie';
 import type { Partie } from '../kern/partie';
 import { neuerStartwert } from '../kern/zufall';
-import { leereStatistik, PUNKTE_GEWONNEN, PUNKTE_JE_HINWEIS, punkteFuer, stufeFuer } from '../speicher/daten';
+import { jokerAendern, leereStatistik, PUNKTE_GEWONNEN, PUNKTE_JE_HINWEIS, punkteFuer, stufeFuer } from '../speicher/daten';
 import type { Daten } from '../speicher/daten';
 import { alleErfolge } from '../speicher/erfolge';
 import { spiele } from '../spiele/liste';
@@ -16,7 +16,7 @@ import { Regeln } from './regeln';
 import { rueckmeldung } from './toene';
 import { useZurueck } from './zurueck';
 
-type Fenster = null | 'menue' | 'regeln' | 'vonvorn' | 'andere' | 'muster' | 'fest' | 'feier' | 'gewonnen';
+type Fenster = null | 'menue' | 'regeln' | 'vonvorn' | 'andere' | 'muster' | 'fest' | 'joker' | 'feier' | 'gewonnen';
 
 interface Props { d: Daten; eintrag: SpielEintrag; aendere(f: (d: Daten) => Daten): void; verlassen(): void; ruhig: boolean }
 
@@ -50,6 +50,11 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
   }, [hinweisLesbar, p && p.hinweis]); // eslint-disable-line
 
   const setzePartie = useCallback((neu: Partie) => aendere((a) => ({ ...a, partien: { ...a.partien, [id]: neu } })), [aendere, id]);
+  /** Kürzt die Zugliste; Joker aus den gestrichenen Zügen kommen zurück. */
+  const kuerze = (alt: Partie, neu: Partie) => aendere((a) => jokerAendern({ ...a, partien: { ...a.partien, [id]: neu } }, id, alt.gewonnen ? [] : jokerIn(alt.zuege.slice(neu.zuege.length)), 1));
+
+  const schmal = Math.min(window.innerWidth, window.innerHeight) < 600;
+  const standard = (level: number) => (eintrag.standardVariante ? eintrag.standardVariante(stufeFuer(e, id, level), level, schmal) : undefined);
 
   const beginne = useCallback((level: number, variante?: string) => {
     setzeLaedt(true);
@@ -57,7 +62,8 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
     setzeMeldung('');
     // Kurz warten, damit der Ladehinweis erscheint, bevor gemischt wird.
     setTimeout(() => {
-      const neu = neuePartie(spiel, neuerStartwert(), stufeFuer(e, id, level), level, variante);
+      const stufe = stufeFuer(e, id, level);
+      const neu = neuePartie(spiel, neuerStartwert(), stufe, level, variante || standard(level));
       zuletztFest.current = -1;
       aendere((a) => {
         const s = a.statistik[id] || leereStatistik();
@@ -68,7 +74,7 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
   }, [spiel, e, id, aendere]);
 
   useEffect(() => {
-    if (!p) beginne(st.level, eintrag.varianten ? standardVariante(e, id, st.level) : undefined);
+    if (!p) beginne(st.level);
     else if (d.zuletzt !== id) aendere((a) => ({ ...a, zuletzt: id }));
   }, []); // eslint-disable-line
 
@@ -107,11 +113,12 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
     rueckmeldung(neu.gewonnen ? 'sieg' : 'zug', e);
     setzeMeldung('');
     if (!neu.gewonnen) { setzePartie(neu as Partie); return; }
+    const gewinn = jokerFuerSieg(spiel, st.gewonnen);
     const punkte = punkteFuer(neu as Partie, hinweiseUebrig(neu as Partie));
     const mitSieg = (a: Daten): Daten => {
       const s = a.statistik[id] || leereStatistik();
       return {
-        ...a, partien: { ...a.partien, [id]: neu as Partie },
+        ...jokerAendern(a, id, gewinn ? [gewinn.id] : [], 1), partien: { ...a.partien, [id]: neu as Partie },
         statistik: { ...a.statistik, [id]: { ...s, gewonnen: s.gewonnen + 1, punkte: s.punkte + punkte, level: neu.level === s.level ? s.level + 1 : s.level } },
       };
     };
@@ -126,7 +133,23 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
     if (p.zuege.length === 0) { sag('Es gibt noch nichts zurückzunehmen.'); return; }
     rueckmeldung('zurueck', e);
     setzeMeldung('');
-    setzePartie(zurueck(p));
+    kuerze(p, zurueck(p));
+  };
+
+  const nutzeJoker = (jokerId: string) => {
+    const j = spiel.joker.find((x) => x.id === jokerId);
+    if (!p || !j || !zustand) return;
+    setzeFenster(null);
+    const zug = j.zug(zustand);
+    const neu = zug && ziehen(spiel, p, zug);
+    if (!neu) { sag('Dieser Joker hilft hier gerade nicht. Er bleibt dir erhalten.'); return; }
+    if (neu.gewonnen) mache(zug);
+    else {
+      rueckmeldung('hinweis', e);
+      setzePartie(neu as Partie);
+    }
+    aendere((a) => jokerAendern(a, id, [jokerId], -1));
+    sag(`Joker eingesetzt: ${j.titel}.`);
   };
 
   const zeigeHinweis = () => {
@@ -147,6 +170,11 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
   const text = meldung || (hinweis && zustand && hinweisLesbar ? eintrag.hinweisText(zustand, hinweis) : '');
   const uhr = p ? `${Math.floor(p.sekunden / 60)}:${('0' + (p.sekunden % 60)).slice(-2)}` : '';
   const zu = () => setzeFenster(null);
+  const vorrat = d.joker[id] || {};
+  const jokerZahl = spiel.joker.reduce((n, j) => n + (vorrat[j.id] || 0), 0);
+  // Dieselbe Variante noch einmal, wenn sie selbst gewählt war
+  const gewaehlteVariante = p && p.variante !== standard(p.level) ? p.variante : undefined;
+  const neuerJoker = p && p.gewonnen ? jokerFuerSieg(spiel, st.gewonnen - 1) : null;
   const frisch = !p || p.zuege.length === 0;
 
   return (
@@ -158,9 +186,10 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
       <div className={'zeile' + (text ? ' sagt' : '')} aria-live="polite">
         {text || (p && <span>Level {p.level} · {STUFEN[p.stufe - 1].text}{e.uhr ? ` · ${uhr}` : ''}</span>)}
       </div>
-      <div className="leiste">
+      <div className={'leiste' + (jokerZahl ? ' vier' : '')}>
         <button onClick={nimmZurueck} aria-disabled={frisch}><Icon n="zurueck" />Rückgängig</button>
         <button onClick={zeigeHinweis} aria-disabled={uebrig === 0} aria-label={`Hinweis, noch ${uebrig}`}><Icon n="hinweis" />Hinweis ({uebrig})</button>
+        {jokerZahl > 0 && <button onClick={() => setzeFenster('joker')} aria-label={`Joker, du hast ${jokerZahl}`}><Icon n="joker" />Joker ({jokerZahl})</button>}
         <button onClick={() => setzeFenster('menue')}><Icon n="menue" />Menü</button>
       </div>
 
@@ -175,12 +204,23 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
           </div>
         </Dialog>
       )}
+      {fenster === 'joker' && (
+        <Dialog titel="Deine Joker" schliessen={zu}>
+          <p>Joker sind kleine Helfer. Du bekommst nach jedem Sieg einen neuen.</p>
+          <div className="knopfliste">
+            {spiel.joker.filter((j) => (vorrat[j.id] || 0) > 0).map((j) => (
+              <button key={j.id} className="knopf hell zweizeilig" onClick={() => nutzeJoker(j.id)}><span><b>{j.titel} ({vorrat[j.id]})</b><small>{j.text}</small></span></button>
+            ))}
+            <button className="knopf" onClick={zu}>Jetzt nicht</button>
+          </div>
+        </Dialog>
+      )}
       {fenster === 'vonvorn' && p && (
         <Dialog titel="Von vorn beginnen?" schliessen={zu}>
           <p>Du bekommst dieselbe Partie noch einmal vom Anfang.</p>
           <div className="knopfliste">
             <button className="knopf" onClick={zu}>Nein, weiterspielen</button>
-            <button className="knopf hell" onClick={() => { zuletztFest.current = -1; setzePartie(vonVorn(p)); setzeMeldung(''); zu(); }}>Ja, von vorn</button>
+            <button className="knopf hell" onClick={() => { zuletztFest.current = -1; kuerze(p, vonVorn(p)); setzeMeldung(''); zu(); }}>Ja, von vorn</button>
           </div>
         </Dialog>
       )}
@@ -194,7 +234,7 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
         </Dialog>
       )}
       {fenster === 'muster' && eintrag.varianten && (
-        <Dialog titel="Welches Muster?" schliessen={zu}>
+        <Dialog titel={eintrag.variantenFrage || 'Welche Partie?'} schliessen={zu}>
           {!frisch && <p>Die jetzige Partie ist dann weg.</p>}
           <div className="knopfliste">
             {eintrag.varianten.map((v) => (
@@ -214,8 +254,16 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
         <Dialog titel="Hier geht es nicht weiter" schliessen={zu}>
           <p>Das passiert jedem einmal. Von hier aus lässt sich die Partie nicht mehr gewinnen. Ein Stück weiter vorne aber schon.</p>
           <div className="knopfliste">
-            <button className="knopf" onClick={() => { zuletztFest.current = -1; setzePartie(zurueck(p, letzteGuteStelle(spiel, p))); zu(); sag('Von hier aus kannst du noch gewinnen.'); }}><Icon n="zurueck" />Zurück zur guten Stelle</button>
-            <button className="knopf hell" onClick={() => { zuletztFest.current = -1; setzePartie(vonVorn(p)); zu(); }}><Icon n="neu" />Von vorn beginnen</button>
+            <button className="knopf" onClick={() => { zuletztFest.current = -1; kuerze(p, zurueck(p, letzteGuteStelle(spiel, p))); zu(); sag('Von hier aus kannst du noch gewinnen.'); }}><Icon n="zurueck" />Zurück zur guten Stelle</button>
+            <button className="knopf hell" onClick={() => { zuletztFest.current = -1; kuerze(p, vonVorn(p)); zu(); }}><Icon n="neu" />Von vorn beginnen</button>
+            {spiel.mischen && <button className="knopf hell" onClick={() => {
+              const z = zustand && spiel.mischen!(zustand);
+              zu();
+              if (!z) { sag('Mischen hilft hier nicht mehr. Nimm ein paar Züge zurück.'); return; }
+              zuletztFest.current = -1;
+              mache(z);
+              sag('Die Steine sind neu gemischt.');
+            }}><Icon n="mischen" />Steine mischen</button>}
             <button className="knopf hell" onClick={zu}>Selbst weiterschauen</button>
           </div>
         </Dialog>
@@ -224,9 +272,10 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
       {fenster === 'gewonnen' && p && (
         <Dialog titel={d.name ? `Gewonnen, ${d.name}!` : 'Gewonnen!'} schliessen={verlassen}>
           <p className="punktzeile"><Stern /><span><b>{punkteFuer(p, uebrig)} Punkte</b><small>{PUNKTE_GEWONNEN * p.stufe} für den Sieg{uebrig > 0 && `, ${PUNKTE_JE_HINWEIS * uebrig} für ${uebrig} übrige Hinweise`}</small></span></p>
+          {neuerJoker && <p className="neuerfolg">Dein neuer Joker: <b>{neuerJoker.titel}</b></p>}
           {neueErfolge.map((t) => <p key={t} className="neuerfolg">Neue Auszeichnung: <b>{t}</b></p>)}
           <div className="knopfliste">
-            <button className="knopf" onClick={() => beginne(st.level, p.variante)}><Icon n="weiter" />Weiter mit Level{'\u00A0'}{st.level}</button>
+            <button className="knopf" onClick={() => beginne(st.level, gewaehlteVariante)}><Icon n="weiter" />Weiter mit Level{'\u00A0'}{st.level}</button>
             <button className="knopf hell" onClick={() => { setzePartie(vonVorn(p)); zu(); }}><Icon n="neu" />Dieselbe Partie noch einmal</button>
             <button className="knopf hell" onClick={verlassen}><Icon n="haus" />Zur Übersicht</button>
           </div>
@@ -236,8 +285,7 @@ export function Spielrahmen({ d, eintrag, aendere, verlassen, ruhig }: Props) {
   );
 }
 
-/** Auf dem Handy immer das kleine Muster, auf dem Tablet je nach Schwierigkeit mehr Steine. */
-function standardVariante(e: Daten['einstellungen'], id: string, level: number): string {
-  if (Math.min(window.innerWidth, window.innerHeight) < 600) return 'treppe';
-  return ['treppe', 'garten', 'schildkroete'][stufeFuer(e, id, level) - 1];
+/** Nach jedem Sieg gibt es reihum einen der Joker des Spiels. */
+function jokerFuerSieg(spiel: SpielEintrag['spiel'], siegeBisher: number) {
+  return spiel.joker.length ? spiel.joker[siegeBisher % spiel.joker.length] : null;
 }

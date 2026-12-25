@@ -3,12 +3,12 @@ import type { FeldProps } from '../eintrag';
 import { useGroesse } from '../../oberflaeche/groesse';
 import { useTippen } from '../../oberflaeche/tippen';
 import { freieSteine } from './logik';
-import type { Feld, Paar } from './logik';
+import type { Feld, MZug } from './logik';
 import { STEIN_HOEHE, Steinbild, steinName } from './stein';
 
 const VERSATZ = 0.11; // so weit rückt jede Ebene nach links oben
 
-export function MahjongFeld({ zustand: f, ziehen, hinweis, sag, e }: FeldProps<Feld, Paar>) {
+export function MahjongFeld({ zustand: f, ziehen, hinweis, sag, e }: FeldProps<Feld, MZug>) {
   const feld = useRef<HTMLDivElement>(null);
   const { b, h } = useGroesse(feld);
   const [wahl, setzeWahl] = useState<number | null>(null);
@@ -65,7 +65,7 @@ export function MahjongFeld({ zustand: f, ziehen, hinweis, sag, e }: FeldProps<F
         if (f.weg[i]) klassen.push('weg');
         else if (!frei[i] && e.abdunkeln) klassen.push('zu');
         if (wahl === i) klassen.push('gewaehlt');
-        else if (hinweis && (hinweis.a === i || hinweis.b === i)) klassen.push('quelle');
+        else if (hinweis && !('art' in hinweis) && (hinweis.a === i || hinweis.b === i)) klassen.push('quelle');
         if (wackelt === i) klassen.push('wackelt');
         return (
           <button key={i} data-tipp={f.weg[i] ? undefined : i} className={klassen.join(' ')} aria-hidden={f.weg[i]} tabIndex={frei[i] ? 0 : -1}

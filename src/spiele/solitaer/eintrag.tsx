@@ -20,8 +20,10 @@ export const solitaerEintrag: SpielEintrag<Tisch, Zug> = {
   mischText: 'Die Karten werden gemischt …',
   hinweisText(t, z) {
     if (z.art === 'stapel') return t.stapel.length ? 'Tippe auf den Stapel und zieh eine neue Karte.' : 'Tippe auf den leeren Stapel. Dann beginnt er von vorn.';
+    if (z.art === 'freifeld') return '';
     const name = kartenName(kartenVon(t, z.von, z.anzahl)[0]);
     if (z.nach.art === 'ziel') return `Lege ${name} auf den Ablageplatz für ${FARBNAMEN[z.nach.nr]}.`;
+    if (z.nach.art === 'frei') return `Lege ${name} auf das freie Feld.`;
     const offen = z.nach.art === 'spalte' ? t.spalten[z.nach.nr].offen : [];
     return offen.length ? `Lege ${name} auf ${kartenName(offen[offen.length - 1])}.` : `Lege ${name} auf den leeren Platz.`;
   },

@@ -74,8 +74,22 @@ function folgen(t: Tisch): { t: Tisch; zuege: Zug[] }[] {
       }
     }
   }
+  if (t.frei !== undefined) { // zusätzliches freies Feld
+    const k = t.frei;
+    if (k === null) {
+      for (let nr = 0; nr < 7; nr++) {
+        if (t.spalten[nr].offen.length) dazu(t, [], { art: 'karte', von: { art: 'spalte', nr }, anzahl: 1, nach: { art: 'frei' } });
+      }
+    } else {
+      if (passtAufZiel(t, k)) dazu(t, [], { art: 'karte', von: { art: 'frei' }, anzahl: 1, nach: ziel(k) });
+      for (let nach = 0; nach < 7; nach++) {
+        if (anlegbar(k, nach)) dazu(t, [], { art: 'karte', von: { art: 'frei' }, anzahl: 1, nach: { art: 'spalte', nr: nach } });
+      }
+    }
+  }
   for (const f of erreichbar(t)) {
     const k = f.t.ablage[f.t.ablage.length - 1];
+    if (t.frei === null) dazu(f.t, f.schritte, { art: 'karte', von: { art: 'ablage' }, anzahl: 1, nach: { art: 'frei' } });
     if (passtAufZiel(t, k)) dazu(f.t, f.schritte, { art: 'karte', von: { art: 'ablage' }, anzahl: 1, nach: ziel(k) });
     for (let nach = 0; nach < 7; nach++) {
       if (anlegbar(k, nach)) dazu(f.t, f.schritte, { art: 'karte', von: { art: 'ablage' }, anzahl: 1, nach: { art: 'spalte', nr: nach } });
@@ -96,7 +110,7 @@ function schluessel(t: Tisch): string {
   spalten.sort(); // Reihenfolge der Spalten ist für die Lösbarkeit egal
   const rest = t.ablage.concat(t.stapel.slice().reverse());
   // Beim Ziehen einzelner Karten ist egal, wo man im Stapel gerade steht.
-  const stelle = t.ziehen === 1 ? 0 : t.ablage.length;
+  const stelle = (t.frei === undefined ? '' : t.frei + '/') + (t.ziehen === 1 ? 0 : t.ablage.length);
   return spalten.join('|') + '#' + t.ziele.join() + '#' + stelle + '#' + String.fromCharCode(...rest.map((k) => k + 60));
 }
 

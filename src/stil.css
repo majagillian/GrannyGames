@@ -178,3 +178,8 @@ button.kachel:active { background: var(--primaer); }
   .kachel b { font-size: 22px; }
   .schrittzahl { margin-top: 2px; } .knopfpaar { margin-top: 6px; }
 }
+/* Mit Joker stehen hochkant vier Knöpfe in zwei Reihen */
+@media (orientation: portrait) and (max-width: 599px) {
+  .leiste.vier { flex-wrap: wrap; padding: 4px 2px; } .leiste.vier button { flex: 1 1 44%; min-height: 54px; margin: 3px; flex-direction: row; } .leiste.vier .icon { margin-right: 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .leiste.vier button { min-height: 72px; margin: 3px 0; } .leiste.vier { padding: 3px 6px; } }

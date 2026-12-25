@@ -1,6 +1,6 @@
 // Mahjong-Solitär: reine Spielregeln, ohne Oberfläche.
 import type { Spiel, Stufe } from '../../kern/spiel';
-import { gemischt, zufallAus } from '../../kern/zufall';
+import { gemischt, neuerStartwert, zufallAus } from '../../kern/zufall';
 import type { Zufall } from '../../kern/zufall';
 import { muster } from './muster';
 import type { MusterName, Platz } from './muster';
@@ -9,6 +9,8 @@ import type { MusterName, Platz } from './muster';
 export interface Stein extends Platz { bild: number }
 export interface Feld { muster: MusterName; steine: Stein[]; weg: boolean[] }
 export interface Paar { a: number; b: number }
+/** Paar wegnehmen, Joker "beliebiges Paar" oder alle übrigen Steine neu verteilen */
+export type MZug = Paar | { art: 'paar'; a: number; b: number; joker: string } | { art: 'mischen'; bilder: number[]; joker?: string };
 
 const ueberlappt = (a: Platz, b: Platz) => Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2;
 
@@ -46,8 +48,8 @@ export function freiePaare(f: Feld): Paar[] {
  * Baut das Feld rückwärts auf: Es werden immer zwei freie Plätze gewählt, bekommen
  * dasselbe Bild und werden weggenommen. Damit gibt es sicher einen Weg zum Sieg.
  */
-export function verteile(plaetze: Platz[], zufall: Zufall): { bilder: number[]; weg: Paar[] } | null {
-  const bilder = gemischt(paarBilder(plaetze.length / 2, zufall), zufall);
+export function verteile(plaetze: Platz[], zufall: Zufall, paare = paarBilder(plaetze.length / 2, zufall)): { bilder: number[]; weg: Paar[] } | null {
+  const bilder = gemischt(paare, zufall);
   const ergebnis: number[] = plaetze.map(() => 0);
   const weg = plaetze.map(() => false);
   const reihenfolge: Paar[] = [];
@@ -103,9 +105,52 @@ function nimm(f: Feld, { a, b }: Paar): Feld | null {
   return { ...f, weg };
 }
 
+/** Verteilt die Bilder der übrigen Steine so, dass es wieder sicher einen Weg gibt. */
+function mischen(f: Feld): number[] | null {
+  const da = f.steine.map((_, i) => i).filter((i) => !f.weg[i]);
+  const sortiert = da.map((i) => f.steine[i].bild).sort((a, b) => a - b);
+  const zufall = zufallAus(neuerStartwert());
+  for (let versuch = 0; versuch < 200; versuch++) {
+    const v = verteile(da.map((i) => f.steine[i]), zufall, sortiert.filter((_, i) => i % 2 === 0));
+    if (!v) continue;
+    const bilder = f.steine.map((s) => s.bild);
+    da.forEach((i, k) => { bilder[i] = v.bilder[k]; });
+    return bilder;
+  }
+  return null; // liegen z. B. nur noch zwei Steine übereinander, hilft Mischen nicht
+}
+
+function ziehe(f: Feld, z: MZug): Feld | null {
+  if (!('art' in z)) return nimm(f, z);
+  if (z.art === 'mischen') {
+    const art = (l: number[]) => l.filter((_, i) => !f.weg[i]).sort((a, b) => a - b).join();
+    if (z.bilder.length !== f.steine.length || art(z.bilder) !== art(f.steine.map((s) => s.bild))) return null;
+    return { ...f, steine: f.steine.map((s, i) => ({ ...s, bild: z.bilder[i] })) };
+  }
+  const { a, b } = z;
+  if (a === b || !f.steine[a] || !f.steine[b] || f.weg[a] || f.weg[b] || f.steine[a].bild !== f.steine[b].bild) return null;
+  const weg = f.weg.slice();
+  weg[a] = weg[b] = true;
+  return { ...f, weg };
+}
+
+/** Ein Paar, von dem mindestens ein Stein noch eingeklemmt ist; sonst irgendein Paar. */
+function festesPaar(f: Feld): Paar | null {
+  const frei = freieSteine(f);
+  let ersatz: Paar | null = null;
+  for (const a of frei) {
+    for (let b = 0; b < f.steine.length; b++) {
+      if (b === a || f.weg[b] || f.steine[b].bild !== f.steine[a].bild) continue;
+      if (frei.indexOf(b) < 0) return { a, b };
+      ersatz = ersatz || { a, b };
+    }
+  }
+  return ersatz;
+}
+
 const gewonnen = (f: Feld) => f.weg.every(Boolean);
 
-export const mahjong: Spiel<Feld, Paar> = {
+export const mahjong: Spiel<Feld, MZug> = {
   id: 'mahjong',
   neu(startwert: number, stufe: Stufe, variante?: string) {
     const name = (variante || (stufe === 1 ? 'treppe' : 'garten')) as MusterName;
@@ -118,8 +163,28 @@ export const mahjong: Spiel<Feld, Paar> = {
       }
     }
   },
-  zug: nimm,
+  zug: ziehe,
   hinweis: (f) => loesung(f, 400) || freiePaare(f)[0] || null,
   gewonnen,
   festgefahren: (f) => !gewonnen(f) && loesung(f, 200) === null,
+  mischen(f) {
+    const bilder = mischen(f);
+    return bilder && { art: 'mischen', bilder };
+  },
+  joker: [
+    {
+      id: 'mischen', titel: 'Mischen', text: 'Alle übrigen Steine bekommen einen neuen Platz.',
+      zug(f) {
+        const bilder = mischen(f);
+        return bilder && { art: 'mischen', bilder, joker: 'mischen' };
+      },
+    },
+    {
+      id: 'paar', titel: 'Paar entfernen', text: 'Zwei gleiche Steine verschwinden, auch wenn einer eingeklemmt ist.',
+      zug(f) {
+        const p = festesPaar(f);
+        return p && { art: 'paar', ...p, joker: 'paar' };
+      },
+    },
+  ],
 };

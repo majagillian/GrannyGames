@@ -13,6 +13,8 @@ const ICONS: { [name: string]: ReactNode } = {
   schloss: <g><rect x="6" y="12" width="16" height="12" rx="3" /><path d="M9 12V9a5 5 0 0 1 10 0v3" /></g>,
   neu: <path d="M23 14a9 9 0 1 1-3-6.700M21 3v5h-5" />,
   regeln: <path d="M14 7c-3-3-7-3-10-2v17c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2zM14 7v17" />,
+  joker: <path d="M14 3l2.800 8.200L25 14l-8.200 2.800L14 25l-2.800-8.200L3 14l8.200-2.800z" />,
+  mischen: <path d="M4 8h4l11 12h5M4 20h4l3-3.300M16 11.300L19 8h5M21 5l3 3-3 3M21 17l3 3-3 3" />,
   karten: <path d="M4 7h12v17H4zM10 7V4h13v17h-7" />,
   haus: <path d="M4 14L14 5l10 9M7 12v11h14V12" />,
 };

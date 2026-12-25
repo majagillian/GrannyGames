@@ -1,7 +1,7 @@
 import type { SpielEintrag } from '../eintrag';
 import { MahjongFeld } from './feld';
 import { mahjong } from './logik';
-import type { Feld, Paar } from './logik';
+import type { Feld, MZug } from './logik';
 import { muster } from './muster';
 import type { MusterName } from './muster';
 import { Steinbild, steinName } from './stein';
@@ -14,12 +14,15 @@ const S = ({ b, x, y, w = 50, dreh = 0, zu = false }: { b: number; x: number; y:
   </g>
 );
 
-export const mahjongEintrag: SpielEintrag<Feld, Paar> = {
+export const mahjongEintrag: SpielEintrag<Feld, MZug> = {
   spiel: mahjong,
   titel: 'Mahjong',
   Feld: MahjongFeld,
   mischText: 'Die Steine werden aufgebaut …',
-  hinweisText: (f, z) => `Diese beiden passen zusammen: ${steinName(f.steine[z.a].bild)}.`,
+  hinweisText: (f, z) => ('art' in z ? '' : `Diese beiden passen zusammen: ${steinName(f.steine[z.a].bild)}.`),
+  // Auf dem Handy immer das kleine Muster, auf dem Tablet je nach Schwierigkeit mehr Steine.
+  standardVariante: (stufe, _level, schmal) => (schmal ? 'treppe' : ['treppe', 'garten', 'schildkroete'][stufe - 1]),
+  variantenFrage: 'Welches Muster?',
   varianten: (Object.keys(muster) as MusterName[]).map((id) => ({ id, titel: muster[id].titel, text: muster[id].text })),
   bild: (
     <svg viewBox="0 0 160 120" aria-hidden="true"><S b={4} x={10} y={28} w={46} /><S b={35} x={58} y={28} w={46} /><S b={31} x={106} y={28} w={46} /></svg>

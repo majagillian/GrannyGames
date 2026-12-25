@@ -1,0 +1,9 @@
+{
+  "appId": "de.grannygames.app",
+  "appName": "GrannyGames",
+  "webDir": "dist",
+  "backgroundColor": "#1C0D12",
+  "zoomEnabled": false,
+  "loggingBehavior": "none",
+  "plugins": { "SystemBars": { "insetsHandling": "native", "style": "DARK" } }
+}

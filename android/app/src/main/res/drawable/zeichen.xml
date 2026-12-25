@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App-Zeichen: Spielkarte mit Pik, Rahmen in Messing -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#5C0228" android:strokeColor="#D6A03C" android:strokeWidth="1.5" android:pathData="M33,31 h26 a4,4 0 0 1 4,4 v38 a4,4 0 0 1 -4,4 h-26 a4,4 0 0 1 -4,-4 v-38 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#FFFDF6" android:strokeColor="#D6A03C" android:strokeWidth="1.8" android:pathData="M46,28 h28 a4,4 0 0 1 4,4 v44 a4,4 0 0 1 -4,4 h-28 a4,4 0 0 1 -4,-4 v-44 a4,4 0 0 1 4,-4 z" />
+    <group android:translateX="46.5" android:translateY="39" android:scaleX="0.27" android:scaleY="0.29">
+        <path android:fillColor="#9F0447" android:pathData="M50,5C57,25 91,38 91,62c0,13 -11,20 -22,18 -6,-1 -11,-5 -14,-10 1,11 4,19 11,25H34c7,-6 10,-14 11,-25 -3,5 -8,9 -14,10C20,82 9,75 9,62 9,38 43,25 50,5Z" />
+    </group>
+</vector>

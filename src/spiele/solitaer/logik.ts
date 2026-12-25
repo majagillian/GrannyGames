@@ -16,12 +16,15 @@ export interface Tisch {
   ablage: Karte[]; // offen, oberste Karte am Ende
   ziele: number[]; // je Farbe: Anzahl der abgelegten Karten
   spalten: Spalte[];
+  /** Zusätzliches freies Feld (Joker): fehlt, ist leer (null) oder hält eine Karte. */
+  frei?: Karte | null;
 }
 
 /** 'stapel' = Karte ziehen (oder Ablage umdrehen, wenn der Stapel leer ist). */
-export type Ort = { art: 'ablage' } | { art: 'spalte'; nr: number } | { art: 'ziel'; nr: number };
+export type Ort = { art: 'ablage' } | { art: 'spalte'; nr: number } | { art: 'ziel'; nr: number } | { art: 'frei' };
 export type Zug =
   | { art: 'stapel' }
+  | { art: 'freifeld'; joker: string }
   | { art: 'karte'; von: Ort; anzahl: number; nach: Ort };
 
 export function passtAufZiel(t: Tisch, k: Karte): boolean {
@@ -41,6 +44,7 @@ export function kartenVon(t: Tisch, von: Ort, anzahl: number): Karte[] {
   if (von.art === 'ziel') {
     return anzahl === 1 && t.ziele[von.nr] > 0 ? [von.nr * 13 + t.ziele[von.nr] - 1] : [];
   }
+  if (von.art === 'frei') return anzahl === 1 && typeof t.frei === 'number' ? [t.frei] : [];
   const s = t.spalten[von.nr];
   return s && anzahl <= s.offen.length ? s.offen.slice(-anzahl) : [];
 }
@@ -56,11 +60,15 @@ export function ziehe(t: Tisch, z: Zug): Tisch | null {
     return { ...t, stapel: t.ablage.slice().reverse(), ablage: [] };
   }
 
+  if (z.art === 'freifeld') return t.frei === undefined ? { ...t, frei: null } : null;
+
   const karten = kartenVon(t, z.von, z.anzahl);
   if (karten.length === 0) return null;
   const erste = karten[0];
   if (z.nach.art === 'ablage') return null;
-  if (z.nach.art === 'ziel') {
+  if (z.nach.art === 'frei') {
+    if (t.frei !== null || karten.length !== 1 || z.von.art === 'frei') return null;
+  } else if (z.nach.art === 'ziel') {
     if (z.von.art === 'ziel' || karten.length !== 1 || z.nach.nr !== farbe(erste) || !passtAufZiel(t, erste)) return null;
   } else {
     if (z.von.art === 'spalte' && z.von.nr === z.nach.nr) return null;
@@ -71,6 +79,7 @@ export function ziehe(t: Tisch, z: Zug): Tisch | null {
   const neu: Tisch = { ...t, ziele: t.ziele.slice(), spalten: t.spalten.slice() };
   if (z.von.art === 'ablage') neu.ablage = t.ablage.slice(0, -1);
   else if (z.von.art === 'ziel') neu.ziele[z.von.nr]--;
+  else if (z.von.art === 'frei') neu.frei = null;
   else {
     const s = t.spalten[z.von.nr];
     let offen = s.offen.slice(0, s.offen.length - z.anzahl);
@@ -81,7 +90,8 @@ export function ziehe(t: Tisch, z: Zug): Tisch | null {
     }
     neu.spalten[z.von.nr] = { zu, offen };
   }
-  if (z.nach.art === 'ziel') neu.ziele[z.nach.nr]++;
+  if (z.nach.art === 'frei') neu.frei = erste;
+  else if (z.nach.art === 'ziel') neu.ziele[z.nach.nr]++;
   else {
     const s = neu.spalten[z.nach.nr];
     neu.spalten[z.nach.nr] = { zu: s.zu, offen: s.offen.concat(karten) };
@@ -129,6 +139,9 @@ export function ablegeZug(t: Tisch): Zug | null {
       return { art: 'karte', von: { art: 'spalte', nr }, anzahl: 1, nach: { art: 'ziel', nr: farbe(offen[offen.length - 1]) } };
     }
   }
+  if (typeof t.frei === 'number' && passtAufZiel(t, t.frei)) {
+    return { art: 'karte', von: { art: 'frei' }, anzahl: 1, nach: { art: 'ziel', nr: farbe(t.frei) } };
+  }
   const oben = t.ablage[t.ablage.length - 1];
   if (oben !== undefined && passtAufZiel(t, oben)) {
     return { art: 'karte', von: { art: 'ablage' }, anzahl: 1, nach: { art: 'ziel', nr: farbe(oben) } };
@@ -168,7 +181,7 @@ export const solitaer: Spiel<Tisch, Zug> = {
     const e = loese(t, PRUEFTIEFE_HINWEIS);
     if (e.art === 'geloest') return e.zuege[0];
     // Kein sicherer Weg gefunden: wenigstens einen brauchbaren Zug zeigen.
-    const orte: Ort[] = t.spalten.map((_, nr): Ort => ({ art: 'spalte', nr })).concat([{ art: 'ablage' }]);
+    const orte: Ort[] = t.spalten.map((_, nr): Ort => ({ art: 'spalte', nr })).concat([{ art: 'ablage' }, { art: 'frei' }]);
     for (const von of orte) {
       const anzahl = von.art === 'spalte' ? t.spalten[von.nr].offen.length : 1;
       const ziele = sinnvolleZiele(t, von, anzahl);
@@ -178,4 +191,8 @@ export const solitaer: Spiel<Tisch, Zug> = {
   },
   gewonnen,
   festgefahren: (t) => !gewonnen(t) && loese(t, PRUEFTIEFE_FEST).art === 'unloesbar',
+  joker: [{
+    id: 'freifeld', titel: 'Freies Feld', text: 'Du bekommst einen zusätzlichen Platz, auf dem du eine Karte ablegen kannst.',
+    zug: (t) => (t.frei === undefined ? { art: 'freifeld', joker: 'freifeld' } : null),
+  }],
 };

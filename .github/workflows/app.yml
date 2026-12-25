@@ -1,0 +1,114 @@
+# Prüft den Code, baut die APK, testet sie auf Android-Emulatoren und stellt sie als Release bereit.
+name: App bauen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: app-${{ github.ref }}
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run test:oberflaeche
+
+  bauen:
+    runs-on: ubuntu-latest
+    env:
+      SCHLUESSEL_BASE64: ${{ secrets.SCHLUESSEL_BASE64 }}
+      SCHLUESSEL_PASSWORT: ${{ secrets.SCHLUESSEL_PASSWORT }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Testfassungen für den Emulator (alt und neu)
+        working-directory: android
+        run: |
+          mkdir -p ../apk
+          ./gradlew --no-daemon assembleDebug -PversionsCode=1
+          cp app/build/outputs/apk/debug/app-debug.apk ../apk/alt.apk
+          ./gradlew --no-daemon assembleDebug -PversionsCode=2
+          cp app/build/outputs/apk/debug/app-debug.apk ../apk/neu.apk
+      - name: APK zum Installieren
+        working-directory: android
+        run: |
+          V=$(node -p "require('../package.json').version")
+          if [ -n "$SCHLUESSEL_BASE64" ]; then
+            export SCHLUESSEL_DATEI="$RUNNER_TEMP/schluessel"
+            echo "$SCHLUESSEL_BASE64" | base64 -d > "$SCHLUESSEL_DATEI"
+            ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "../apk/GrannyGames-$V.apk"
+            rm "$SCHLUESSEL_DATEI"
+          else
+            echo "::warning::Noch kein Signaturschlüssel hinterlegt. Es entsteht nur eine Testfassung."
+            ./gradlew --no-daemon assembleTestfassung
+            cp app/build/outputs/apk/testfassung/app-testfassung.apk "../apk/GrannyGames-Test-$V.apk"
+          fi
+          ls -la ../apk
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: apk }
+
+  geraet:
+    needs: bauen
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 28, target: google_apis }
+          - { api: 35, target: google_apis }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v8
+        with: { name: apk, path: apk }
+      - name: Schnelle Emulation einschalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_4
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: mkdir -p bilder && node tests/geraet.mjs apk/alt.apk apk/neu.apk apk/GrannyGames-*.apk bilder
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: bilder-android-api-${{ matrix.api }}, path: bilder }
+
+  freigeben:
+    needs: [pruefen, bauen, geraet]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: apk, path: apk }
+      - name: Release anlegen, wenn es diese Version noch nicht gibt
+        run: |
+          V=$(node -p "require('./package.json').version")
+          APK=$(ls apk/GrannyGames-*.apk)
+          case "$APK" in *Test*) TAG="v$V-test"; ART="--prerelease --title GrannyGames-Testfassung-$V";; *) TAG="v$V"; ART="--title GrannyGames-$V";; esac
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG gibt es schon"; exit 0; fi
+          gh release create "$TAG" "$APK" $ART --target "$GITHUB_SHA" --notes-file NEUES.md

@@ -164,10 +164,11 @@ export const Kartenbild = memo(function Kartenbild({ k, offen, gross, vier }: { 
 });
 
 /** Kreuzform für leere Ablageplätze */
-export function LeererPlatz({ f }: { f?: number }) {
+export function LeererPlatz({ f, stern }: { f?: number; stern?: boolean }) {
   return (
     <svg viewBox="0 0 100 144" className="kartenbild" aria-hidden="true" focusable="false">
       <rect x="3" y="3" width="94" height="138" rx="7" fill="rgba(0,0,0,.16)" stroke="var(--messing)" strokeWidth="2.200" />
+      {stern && <path d="M50 48l7 16 17 2-13 12 3.500 17L50 86.500 35.500 95 39 78 26 66l17-2z" fill="var(--messing)" opacity=".7" />}
       {f !== undefined && <g opacity=".7"><Symbol f={f} x={50} y={72} g={46} fuell="var(--messing)" /></g>}
     </svg>
   );

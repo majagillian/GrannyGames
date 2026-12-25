@@ -126,11 +126,11 @@ export function Einstellungsseite({ d, aendere }: { d: Daten; aendere(f: (d: Dat
 
       {frage && (
         <Dialog titel="Alles auf Anfang?" schliessen={() => setzeFrage(false)}>
-          <p>Punkte, Level, Auszeichnungen und angefangene Partien werden gelöscht. Dein Name und die Einstellungen bleiben.</p>
+          <p>Punkte, Level, Auszeichnungen und Joker und angefangene Partien werden gelöscht. Dein Name und die Einstellungen bleiben.</p>
           <div className="knopfliste">
             <button className="knopf" onClick={() => setzeFrage(false)}>Nein, alles behalten</button>
             <button className="knopf hell" onClick={() => {
-              aendere((a) => ({ ...a, ...leererSpielstand(), geloescht: { partien: a.partien, statistik: a.statistik, erfolge: a.erfolge, zuletzt: a.zuletzt } }));
+              aendere((a) => ({ ...a, ...leererSpielstand(), geloescht: { partien: a.partien, statistik: a.statistik, erfolge: a.erfolge, joker: a.joker, zuletzt: a.zuletzt } }));
               setzeFrage(false);
             }}>Ja, zurücksetzen</button>
           </div>

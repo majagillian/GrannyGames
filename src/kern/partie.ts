@@ -55,6 +55,11 @@ export function zurueck<Z, B>(p: Partie<Z, B>, bisZug = p.zuege.length - 1): Par
   return { ...p, zuege: p.zuege.slice(0, Math.max(0, bisZug)), hinweis: null };
 }
 
+/** Joker, die in diesen Zügen stecken (für die Rückgabe beim Zurücknehmen). */
+export function jokerIn(zuege: unknown[]): string[] {
+  return zuege.map((z) => (z as { joker?: string }).joker).filter((j): j is string => !!j);
+}
+
 export function hinweiseUebrig(p: Partie): number {
   return HINWEISE_JE_PARTIE - p.hinweiseVerbraucht;
 }

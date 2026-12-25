@@ -25,7 +25,10 @@ function anordnen(t: Tisch, b: number, h: number) {
 
   const stapel = { x: spalteX(0), y: rand };
   const ablage = quer ? { x: spalteX(0), y: rand + kh + luft * 2 } : { x: spalteX(1), y: rand };
-  const faecher = quer ? { x: 0, y: kh * 0.32 } : { x: kb * 0.42, y: 0 };
+  // Das freie Feld liegt neben der Ablage; der Fächer wird dann schmal, damit er es nicht verdeckt.
+  const hatFrei = t.frei !== undefined;
+  const frei = quer ? { x: spalteX(0), y: rand + 3 * (kh + luft) } : { x: spalteX(2), y: rand };
+  const faecher = hatFrei && !quer ? { x: 0, y: 0 } : quer ? { x: 0, y: kh * 0.32 } : { x: kb * 0.42, y: 0 };
   const ziele = [0, 1, 2, 3].map((i) => (quer ? { x: spalteX(8), y: rand + i * (kh + luft) } : { x: spalteX(3 + i), y: rand }));
   const oben = quer ? rand : rand + kh + luft * 2.5;
   const spalten = t.spalten.map((_, i) => ({ x: spalteX(quer ? i + 1 : i), y: oben }));
@@ -40,6 +43,7 @@ function anordnen(t: Tisch, b: number, h: number) {
       ort: i === sichtbar.length - 1 ? { art: 'ablage' } : null, anzahl: 1,
     };
   });
+  if (typeof t.frei === 'number') karten[t.frei] = { ...frei, z: 1, offen: true, ort: { art: 'frei' }, anzahl: 1 };
   t.ziele.forEach((n, f) => {
     for (let w = Math.max(0, n - 2); w < n; w++) {
       karten[f * 13 + w] = { ...ziele[f], z: w + 1, offen: true, ort: w === n - 1 ? { art: 'ziel', nr: f } : null, anzahl: 1 };
@@ -64,10 +68,10 @@ function anordnen(t: Tisch, b: number, h: number) {
       };
     });
   });
-  return { kb, kh, stapel, ablage, ziele, spalten, karten, h };
+  return { kb, kh, stapel, ablage, frei, ziele, spalten, karten, h };
 }
 
-const gleich = (a: Ort, b: Ort) => a.art === b.art && (a.art === 'ablage' || a.nr === (b as { nr: number }).nr);
+const gleich = (a: Ort, b: Ort) => a.art === b.art && (a.art === 'ablage' || a.art === 'frei' || a.nr === (b as { nr: number }).nr);
 const pos = (p: { x: number; y: number }) => ({ transform: `translate(${p.x}px, ${p.y}px)` });
 
 export function SolitaerFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps<Tisch, Zug>) {
@@ -118,7 +122,7 @@ export function SolitaerFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps<
       if (!lage || !lage.ort) return;
       ort = lage.ort;
       anzahl = lage.anzahl;
-    } else ort = id[0] === 'z' ? { art: 'ziel', nr } : id[0] === 'a' ? { art: 'ablage' } : { art: 'spalte', nr };
+    } else ort = id[0] === 'z' ? { art: 'ziel', nr } : id[0] === 'a' ? { art: 'ablage' } : id[0] === 'f' ? { art: 'frei' } : { art: 'spalte', nr };
 
     if (auswahl) {
       if (gleich(auswahl.von, ort)) { setzeAuswahl(null); return; }
@@ -128,7 +132,7 @@ export function SolitaerFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps<
     let karten = kartenVon(t, ort, anzahl);
     if (karten.length === 0) {
       setzeAuswahl(null);
-      sag(ort.art === 'ziel' ? 'Hierher kommt zuerst ein Ass.' : ort.art === 'spalte' ? 'Auf einen leeren Platz darf nur ein König.' : 'Tippe auf den Stapel, um eine Karte zu ziehen.');
+      sag(ort.art === 'ziel' ? 'Hierher kommt zuerst ein Ass.' : ort.art === 'frei' ? 'Hier darfst du eine Karte ablegen. Tippe zuerst die Karte an.' : ort.art === 'spalte' ? 'Auf einen leeren Platz darf nur ein König.' : 'Tippe auf den Stapel, um eine Karte zu ziehen.');
       return;
     }
     let ziele = sinnvolleZiele(t, ort, anzahl);
@@ -137,6 +141,11 @@ export function SolitaerFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps<
       const ganze = t.spalten[ort.nr].offen.length;
       const z = sinnvolleZiele(t, ort, ganze);
       if (z.length) { ziele = z; anzahl = ganze; karten = kartenVon(t, ort, ganze); }
+    }
+    if (ziele.length === 0 && t.frei === null && (ort.art === 'ablage' || (ort.art === 'spalte' && a.karten[karten[0]].anzahl === 1))) {
+      setzeAuswahl({ von: ort, anzahl: 1 });
+      sag(`${kartenName(karten[0])}: Tippe auf das freie Feld.`);
+      return;
     }
     if (ziele.length === 0) {
       setzeWackelt(karten[0]);
@@ -155,6 +164,7 @@ export function SolitaerFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps<
   const gewaehlt = auswahl ? kartenVon(t, auswahl.von, auswahl.anzahl) : [];
   let quelle: Karte[] = [];
   let ziele: Ort[] = auswahl ? sinnvolleZiele(t, auswahl.von, auswahl.anzahl) : [];
+  if (auswahl && t.frei === null && auswahl.anzahl === 1 && auswahl.von.art !== 'ziel') ziele = ziele.concat([{ art: 'frei' }]);
   if (hinweis && !auswahl && hinweis.art === 'karte') {
     quelle = kartenVon(t, hinweis.von, hinweis.anzahl);
     ziele = [hinweis.nach];
@@ -193,6 +203,9 @@ export function SolitaerFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps<
           )}
           {t.stapel.length + t.ablage.length === 0 && <LeererPlatz />}
         </button>
+        {t.frei !== undefined && (
+          <button data-tipp="f:0" className={'platz' + (istZiel({ art: 'frei' }) ? ' ziel' : '')} aria-label="Freies Feld, leer" aria-hidden={t.frei !== null} tabIndex={t.frei === null ? 0 : -1} style={{ ...stil, ...pos(a.frei) }}><LeererPlatz stern /></button>
+        )}
         {t.ablage.length === 0 && <button data-tipp="a:0" className="platz" aria-hidden="true" tabIndex={-1} style={{ ...stil, ...pos(a.ablage) }}><LeererPlatz /></button>}
         {Object.keys(a.karten).map((s) => {
           const k = Number(s);

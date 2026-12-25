@@ -1,0 +1,66 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+// Die Versionsnummer steht nur an einer Stelle: in package.json.
+def fassung = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def (gross, mittel, klein) = fassung.tokenize('.').collect { it as int }
+def schluessel = System.getenv('SCHLUESSEL_DATEI')
+
+android {
+    namespace = "de.grannygames.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "de.grannygames.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode((findProperty('versionsCode') ?: gross * 10000 + mittel * 100 + klein) as int)
+        versionName fassung
+        manifestPlaceholders = [appName: 'GrannyGames']
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        // Der echte Schlüssel kommt aus den GitHub Secrets und liegt nie im Repository.
+        if (schluessel) {
+            echt {
+                storeFile file(schluessel)
+                storePassword System.getenv('SCHLUESSEL_PASSWORT')
+                keyAlias System.getenv('SCHLUESSEL_NAME') ?: 'grannygames'
+                keyPassword System.getenv('SCHLUESSEL_PASSWORT')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (schluessel) signingConfig signingConfigs.echt
+        }
+        // Zum Ausprobieren ohne echten Schlüssel. Eigene Kennung, damit sie der richtigen App nie in die Quere kommt.
+        testfassung {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix '.test'
+            manifestPlaceholders = [appName: 'GrannyGames Test']
+            signingConfig signingConfigs.debug
+        }
+        debug {
+            applicationIdSuffix '.debug'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
+
