@@ -21,7 +21,7 @@ export const wortsucheEintrag: SpielEintrag<Suche, WZug> = {
   mischText: 'Die Wörter werden versteckt …',
   hinweisText(s, z) {
     const w = s.woerter.find((x) => x.von === z.von && x.bis === z.bis);
-    return w ? `Das Wort ${w.wort}: Tippe auf die beiden markierten Buchstaben.` : '';
+    return w ? `${w.wort}: Tippe auf die beiden markierten Buchstaben.` : '';
   },
   bild: <svg viewBox="0 0 160 120" aria-hidden="true"><Zeilen x={29} y={30} zeilen={['KRBEL', 'KATZE', 'MOSUN']} strich={1} /></svg>,
   regeln: [

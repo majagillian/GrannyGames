@@ -14,8 +14,8 @@ export function SudokuFeld({ zustand: g, ziehen, hinweis, sag, e }: FeldProps<Gi
   const n = g.n;
   const quer = b > h * 1.15;
   // Hochkant steht der Ziffernblock unten, quer daneben. Seine Tasten bleiben immer groß.
-  const taste = quer ? Math.max(48, Math.min(84, (h - 24) / 5 - 6)) : Math.max(52, Math.min(80, h * 0.13));
-  const platz = quer ? Math.min(h - 8, b - 3 * 52 - 24) : Math.min(b - 4, h - 2 * taste - 26);
+  const taste = quer ? Math.max(48, Math.min(84, (h - 24) / 5 - 6)) : Math.max(50, Math.min(80, h * 0.11));
+  const platz = quer ? Math.min(h - 8, b - 3 * 52 - 24) : Math.min(b - 4, h - 2 * taste - 18);
   const s = Math.floor(platz / n);
   const falsch = (i: number) => e.sudokuFehler && g.werte[i] !== 0 && g.werte[i] !== g.loesung[i];
   const markiert = hinweis && hinweis.art === 'zahl' ? hinweis.feld : null;
@@ -41,7 +41,7 @@ export function SudokuFeld({ zustand: g, ziehen, hinweis, sag, e }: FeldProps<Gi
   const verwandt = wahl === null ? [] : nachbarnVon(n)[wahl];
   const wert = wahl === null ? 0 : g.werte[wahl];
   const bb = blockBreite(n), bh = blockHoehe(n);
-  const spalten = quer ? 3 : n === 4 ? 4 : 6;
+  const spalten = quer ? (n === 4 ? 2 : 3) : n === 4 ? 4 : 6;
   const ziffern = Array.from({ length: n }, (_, i) => i + 1);
 
   return (
@@ -72,8 +72,8 @@ export function SudokuFeld({ zustand: g, ziehen, hinweis, sag, e }: FeldProps<Gi
             const fertig = g.werte.filter((w, i) => w === z && w === g.loesung[i]).length === n;
             return <button key={z} data-tipp={'z:' + z} className={fertig ? 'fertig' : ''} aria-label={`${notiz ? 'Notiz' : 'Zahl'} ${z}${fertig ? ', fertig' : ''}`}>{fertig ? <Icon n="haken" /> : z}</button>;
           })}
-          <button data-tipp="n:0" className={'text' + (notiz ? ' an' : '')} aria-pressed={notiz} style={{ gridColumn: `span ${quer ? 3 : n === 9 ? 1 : spalten / 2}` }}>Notiz</button>
-          <button data-tipp="l:0" className="text" style={{ gridColumn: `span ${quer ? 3 : n === 9 ? 2 : spalten / 2}` }}>Löschen</button>
+          <button data-tipp="n:0" className={'text' + (notiz ? ' an' : '')} aria-pressed={notiz} style={{ gridColumn: `span ${quer ? spalten : n === 9 ? 1 : spalten / 2}` }}>Notiz</button>
+          <button data-tipp="l:0" className="text" style={{ gridColumn: `span ${quer ? spalten : n === 9 ? 2 : spalten / 2}` }}>Löschen</button>
         </div>
       </div>}
     </div>

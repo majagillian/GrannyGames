@@ -22,7 +22,7 @@ export const fluessigkeitenEintrag: SpielEintrag<Regal, GZug> = {
   titel: 'Gläser sortieren',
   Feld: FluessigkeitenFeld,
   mischText: 'Die Gläser werden gefüllt …',
-  hinweisText: (_, z) => ('von' in z ? 'Tippe zuerst auf das markierte Glas, dann auf das gestrichelte.' : ''),
+  hinweisText: (_, z) => ('von' in z ? 'Gieße vom markierten Glas in das gestrichelte.' : ''),
   bild: <svg viewBox="0 0 160 120" aria-hidden="true"><Glas x={12} y={10} teile={[0, 1, 2]} /><Glas x={60} y={10} teile={[1, 0]} /><Glas x={108} y={10} teile={[2, 2, 0]} /></svg>,
   regeln: [
     { titel: 'Das Ziel', text: 'Sortiere die Getränke. Am Ende ist in jedem Glas nur noch eine Farbe.', bild: <svg viewBox="0 0 300 130" aria-hidden="true"><Glas x={60} teile={[0, 0, 0, 0]} /><Glas x={130} teile={[1, 1, 1, 1]} /><Glas x={200} teile={[2, 2, 2, 2]} /></svg> },

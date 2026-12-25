@@ -225,5 +225,5 @@ button.kachel:active { background: var(--primaer); }
 @keyframes rein { 0%, 34% { transform: scaleY(0); } 74%, 100% { transform: scaleY(1); } }
 @media (orientation: landscape) {
   .zeile.oben { bottom: auto; top: 6px; }
-  .spiel-wortsuche .zeile.sagt { left: auto; width: 230px; } .spiel-wortsuche.hand-links .zeile.sagt { right: 0; }
+  .spiel-wortsuche .zeile.sagt { left: auto; width: 25%; min-width: 150px; max-width: 240px; padding: 6px; margin-right: 4px; } .spiel-wortsuche.hand-links .zeile.sagt { right: 0; }
 }

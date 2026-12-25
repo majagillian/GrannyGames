@@ -13,11 +13,11 @@ export function WortsucheFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps
   useEffect(() => { setzeWahl(null); }, [t]);
   const n = t.n;
   const quer = b > h * 1.1;
-  const s = Math.floor(quer ? Math.min((h - 12) / n, (b * 0.68) / n) : Math.min((b - 8) / n, (h * 0.72) / n));
+  const s = Math.floor(quer ? Math.min((h - 12) / n, (b * 0.66) / n) : Math.min((b - 8) / n, (h * 0.72) / n));
 
   useTippen(feld, (id) => {
     const nr = Number(id);
-    if (wahl === null) { setzeWahl(nr); sag('Tippe jetzt auf den letzten Buchstaben.'); return; }
+    if (wahl === null) { setzeWahl(nr); if (!t.gefunden.some(Boolean)) sag('Tippe jetzt auf den letzten Buchstaben.'); return; }
     if (wahl === nr) { setzeWahl(null); return; }
     const treffer = t.woerter.findIndex((w) => (w.von === wahl && w.bis === nr) || (w.von === nr && w.bis === wahl));
     if (treffer >= 0 && !t.gefunden[treffer]) { ziehen({ von: wahl, bis: nr }); return; }

@@ -53,13 +53,15 @@ export function FluessigkeitenFeld({ zustand: r, ziehen, hinweis, sag, e }: Feld
     else setzeWahl(nr);
   }, e.ruhigeHand);
 
-  const { spalten, w } = raster(r.glaeser.length, b, h - 10, HOCH, LUFT, 104);
+  // Quer bleibt unten ein Streifen für Meldungen frei, damit sie kein Glas verdecken.
+  const nutzbar = b > h ? h - 48 : h;
+  const { spalten, w } = raster(r.glaeser.length, b, nutzbar - 10, HOCH, LUFT, 104);
   const zeilen = Math.ceil(r.glaeser.length / spalten);
   const hoehe = w * HOCH;
   const teil = (hoehe - w * 0.24) / HOEHE;
   const ort = (i: number) => {
     const inZeile = Math.min(spalten, r.glaeser.length - Math.floor(i / spalten) * spalten);
-    return [(b - inZeile * (w + LUFT) + LUFT) / 2 + (i % spalten) * (w + LUFT), (h + 10 - zeilen * (hoehe + LUFT) + LUFT) / 2 + Math.floor(i / spalten) * (hoehe + LUFT)];
+    return [(b - inZeile * (w + LUFT) + LUFT) / 2 + (i % spalten) * (w + LUFT), (nutzbar + 10 - zeilen * (hoehe + LUFT) + LUFT) / 2 + Math.floor(i / spalten) * (hoehe + LUFT)];
   };
   const tipp = hinweis && 'von' in hinweis ? hinweis : null;
 
