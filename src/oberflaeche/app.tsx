@@ -60,7 +60,7 @@ export function App() {
   if (spiel) return <Spielrahmen key={spiel} d={d} eintrag={spielMit(spiel)} aendere={aendere} verlassen={() => { setzeSpiel(null); setzeTab('spiele'); }} ruhig={ruhig} />;
   return (
     <div className="huelle">
-      <div className="inhalt" key={tab}>
+      <div className="inhalt" key={tab} tabIndex={0}>
         {tab === 'spiele' && <Startseite d={d} oeffne={setzeSpiel} />}
         {tab === 'erfolge' && <Nebenseite zurueck={() => setzeTab('spiele')}><Erfolgeseite d={d} /></Nebenseite>}
         {tab === 'einstellungen' && <Nebenseite zurueck={() => setzeTab('spiele')}><Einstellungsseite d={d} aendere={aendere} /></Nebenseite>}

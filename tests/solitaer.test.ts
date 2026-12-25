@@ -98,5 +98,13 @@ describe('Solitär', () => {
     for (let i = 0; i < 20; i++) p = ziehen(zaehler, p, 1)!;
     expect(letzteGuteStelle(zaehler, p)).toBe(6);
   });
+
+  it('wer in leichten Partien immer den Hinweisen folgt, gewinnt', () => {
+    for (let s = 0; s < 40; s++) {
+      let t = solitaer.neu(s, 1);
+      for (let i = 0; i < 600 && !solitaer.gewonnen(t); i++) t = solitaer.zug(t, solitaer.hinweis(t)!)!;
+      expect(solitaer.gewonnen(t)).toBe(true);
+    }
+  });
 });
 

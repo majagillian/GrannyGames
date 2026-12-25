@@ -196,7 +196,7 @@ export function einfachGewinnbar(start: Tisch): boolean {
   return false;
 }
 
-function einfacherZug(t: Tisch): Zug | null {
+export function einfacherZug(t: Tisch): Zug | null {
   const enden = t.spalten.map((s) => s.offen[s.offen.length - 1]);
   const oben = t.ablage[t.ablage.length - 1];
   for (let nr = 0; nr < 7; nr++) {

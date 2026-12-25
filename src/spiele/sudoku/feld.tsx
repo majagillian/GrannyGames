@@ -47,7 +47,7 @@ export function SudokuFeld({ zustand: g, ziehen, hinweis, sag, e }: FeldProps<Gi
   return (
     <div ref={feld} className={'feld sudoku' + (quer ? ' quer' : '')} data-feldbreite={s}>
       {b > 0 && <div className="sudokuinhalt">
-        <div className="gitter" role="grid" aria-label={`Sudoku ${n} mal ${n}`} style={{ gridTemplateColumns: `repeat(${n}, ${s}px)`, gridAutoRows: s + 'px', fontSize: s * 0.62 }}>
+        <div className="gitter" role="group" aria-label={`Sudoku ${n} mal ${n}`} style={{ gridTemplateColumns: `repeat(${n}, ${s}px)`, gridAutoRows: s + 'px', fontSize: s * 0.62 }}>
           {g.werte.map((w, i) => {
             const klassen = [];
             if (g.vorgabe[i]) klassen.push('fest');
@@ -60,7 +60,7 @@ export function SudokuFeld({ zustand: g, ziehen, hinweis, sag, e }: FeldProps<Gi
             if ((x + 1) % bb === 0 && x < n - 1) klassen.push('rechts');
             if ((y + 1) % bh === 0 && y < n - 1) klassen.push('unten');
             return (
-              <button key={i} data-tipp={'f:' + i} className={klassen.join(' ')} role="gridcell" aria-selected={wahl === i}
+              <button key={i} data-tipp={'f:' + i} className={klassen.join(' ')} aria-pressed={wahl === i}
                 aria-label={`Zeile ${y + 1}, Spalte ${x + 1}, ${w ? `Zahl ${w}` : 'leer'}${g.vorgabe[i] ? ', steht fest' : ''}${falsch(i) ? ', stimmt nicht' : ''}`}>
                 {w || (g.notizen[i] ? <small style={{ fontSize: Math.max(11, s * 0.29) }}>{ziffern.map((z) => <i key={z}>{g.notizen[i] & (1 << z) ? z : ''}</i>)}</small> : '')}
               </button>

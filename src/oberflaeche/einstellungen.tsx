@@ -9,6 +9,8 @@ import { Icon } from './bilder';
 import { Dialog } from './dialog';
 import { Regeln } from './regeln';
 
+declare const __VERSION__: string; // kommt aus package.json
+
 export const STUFEN: { wert: Stufe; text: string }[] = [{ wert: 1, text: 'Leicht' }, { wert: 2, text: 'Mittel' }, { wert: 3, text: 'Schwer' }];
 
 export function Wahl<T extends string | number>({ titel, wert, moeglich, setze }: { titel: string; wert: T; moeglich: { wert: T; text: string }[]; setze(w: T): void }) {
@@ -124,6 +126,8 @@ export function Einstellungsseite({ d, aendere }: { d: Daten; aendere(f: (d: Dat
         )}
         <button className="knopf hell breit" onClick={() => setzeFrage(true)}>Spielstand zurücksetzen</button>
       </section>
+
+      <p className="klein">GrannyGames {__VERSION__}. Alles bleibt auf diesem Gerät. Die App braucht kein Internet.</p>
 
       {frage && (
         <Dialog titel="Alles auf Anfang?" schliessen={() => setzeFrage(false)}>

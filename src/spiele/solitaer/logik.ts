@@ -1,7 +1,7 @@
 // Solitär (Klondike): reine Spielregeln, ohne Oberfläche.
 import type { Spiel, Stufe } from '../../kern/spiel';
 import { gemischt, zufallAus } from '../../kern/zufall';
-import { einfachGewinnbar, loese } from './loeser';
+import { einfachGewinnbar, einfacherZug, loese } from './loeser';
 
 // Karte = Zahl 0 bis 51. Farbe = Karte / 13 (Kreuz, Pik, Herz, Karo), Wert = Rest (0 = Ass, 12 = König).
 export type Karte = number;
@@ -178,6 +178,8 @@ export const solitaer: Spiel<Tisch, Zug> = {
   zug: ziehe,
   hinweis(t) {
     if (gewonnen(t)) return null;
+    // Führt schon die einfache Spielweise zum Sieg, ist ihr nächster Zug auch am leichtesten zu verstehen.
+    if (einfachGewinnbar(t)) return einfacherZug(t) || { art: 'stapel' };
     const e = loese(t, PRUEFTIEFE_HINWEIS);
     if (e.art === 'geloest') return e.zuege[0];
     // Kein sicherer Weg gefunden: wenigstens einen brauchbaren Zug zeigen.

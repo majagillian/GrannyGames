@@ -20,7 +20,7 @@ process.on('uncaughtException', (f) => {
   console.error(f);
   try { foto('fehler'); } catch { /* kein Bild möglich */ }
   bilderAusgeben();
-  process.exit(1);
+  process.stdout.write('\n', () => process.exit(1)); // erst alles ausgeben, dann beenden
 });
 
 async function versuche(was, f, mal = 40) {
@@ -52,12 +52,16 @@ async function verbinde() {
     const ok = await versuche('Knopf ' + text, () => js(`(() => { const b = [...document.querySelectorAll('button')].find((b) => (b.innerText || '').includes(${JSON.stringify(text)}) && !b.closest('.feld')); if (b) b.click(); return !!b; })()`), 10);
     assert(ok); await warte(700);
   };
-  // Echte Berührung in der Mitte eines Elements
+  // Echte Berührung in der Mitte eines Elements, wie mit dem Finger auf dem Bildschirm
   const beruehre = async (wahl) => {
     const [x, y] = await js(`(() => { const r = document.querySelector(${JSON.stringify(wahl)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-    await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-    await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await warte(700);
+    adb('shell', 'uiautomator', 'dump', '/sdcard/ansicht.xml');
+    const ansicht = adb('shell', 'cat', '/sdcard/ansicht.xml');
+    const m = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(ansicht);
+    assert(m, 'WebView ist auf dem Bildschirm zu sehen');
+    const dichte = await js('devicePixelRatio');
+    adb('shell', 'input', 'tap', String(Math.round(Number(m[1]) + x * dichte)), String(Math.round(Number(m[2]) + y * dichte)));
+    await warte(900);
   };
   const stand = async () => JSON.parse(await js(`Capacitor.Plugins.Preferences.get({ key: 'grannygames' }).then((e) => e.value)`));
   await versuche('Seite', () => js(`document.querySelectorAll('button').length > 0`));
@@ -144,4 +148,4 @@ starte(fertigesPaket); await warte(8000);
 assert(adb('shell', 'pidof', fertigesPaket).trim(), 'fertige APK startet'); foto('6-fertige-apk');
 if (process.env.BILDER_INS_PROTOKOLL) bilderAusgeben();
 console.log('Alles in Ordnung:', pakete.join(', '));
-process.exit(0);
+process.stdout.write('\n', () => process.exit(0));

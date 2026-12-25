@@ -35,13 +35,13 @@ export function WortsucheFeld({ zustand: t, ziehen, hinweis, sag, e }: FeldProps
   return (
     <div ref={feld} className={'feld wortsuche' + (quer ? ' quer' : '')} data-feldbreite={s}>
       {b > 0 && <div className="wortinhalt">
-        <div className="gitter" role="grid" aria-label="Buchstaben" style={{ gridTemplateColumns: `repeat(${n}, ${s}px)`, gridAutoRows: s + 'px', fontSize: s * 0.58, width: n * s, height: n * s }}>
+        <div className="gitter" role="group" aria-label="Buchstaben" style={{ gridTemplateColumns: `repeat(${n}, ${s}px)`, gridAutoRows: s + 'px', fontSize: s * 0.58, width: n * s, height: n * s }}>
           <svg className="striche" width={n * s} height={n * s} aria-hidden="true">
             {t.woerter.map((w, k) => t.gefunden[k] && <path key={k} d={`M${mitte(w.von).join(' ')}L${mitte(w.bis).join(' ')}`} stroke={['#E9B84A', '#E79AA6', '#9CC4E4', '#A6CF9E', '#E8AE7C'][k % 5]} strokeWidth={s * 0.72} strokeLinecap="round" />)}
           </svg>
           {t.buchstaben.split('').map((c, i) => {
             const tipp = hinweis && (hinweis.von === i || hinweis.bis === i);
-            return <button key={i} data-tipp={i} role="gridcell" className={(wahl === i ? 'wahl' : '') + (tipp ? ' tipp' : '')} aria-selected={wahl === i}
+            return <button key={i} data-tipp={i} className={(wahl === i ? 'wahl' : '') + (tipp ? ' tipp' : '')} aria-pressed={wahl === i}
               aria-label={`${c}, Zeile ${Math.floor(i / n) + 1}, Spalte ${i % n + 1}${inWort[i] ? ', gehört zu einem gefundenen Wort' : ''}${tipp ? ', Hinweis' : ''}`}>{c}</button>;
           })}
         </div>
